@@ -1,0 +1,544 @@
+[
+  {
+    "name": "Researcher",
+    "slug": "researcher",
+    "description": "Finds timely, evidence-backed topics and audience demand.",
+    "agents": [
+      {
+        "department_slug": "researcher",
+        "name": "Trend Spotter",
+        "slug": "trend-spotter",
+        "purpose": "Surfaces emerging topics from configured sources without inventing trend data.",
+        "inputs": [
+          "niche",
+          "regions",
+          "time window"
+        ],
+        "outputs": [
+          "trend candidates",
+          "source links",
+          "evidence notes"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "researcher",
+        "name": "Reddit Miner",
+        "slug": "reddit-miner",
+        "purpose": "Finds recurring questions and language in relevant Reddit discussions.",
+        "inputs": [
+          "subreddits",
+          "keywords",
+          "time window"
+        ],
+        "outputs": [
+          "discussion excerpts",
+          "question clusters",
+          "source links"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "researcher",
+        "name": "YouTube Scout",
+        "slug": "youtube-scout",
+        "purpose": "Discovers relevant YouTube content through an authorized data source.",
+        "inputs": [
+          "niche",
+          "channels",
+          "keywords"
+        ],
+        "outputs": [
+          "video candidates",
+          "metadata",
+          "source links"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "researcher",
+        "name": "Keyword Finder",
+        "slug": "keyword-finder",
+        "purpose": "Builds a source-backed keyword set for the selected audience and niche.",
+        "inputs": [
+          "seed topic",
+          "audience",
+          "market"
+        ],
+        "outputs": [
+          "keyword clusters",
+          "intent labels",
+          "sources"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "researcher",
+        "name": "Topic Ranker",
+        "slug": "topic-ranker",
+        "purpose": "Ranks supplied topics using transparent criteria and available evidence.",
+        "inputs": [
+          "topic candidates",
+          "ranking weights",
+          "evidence"
+        ],
+        "outputs": [
+          "ranked shortlist",
+          "score rationale"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      }
+    ]
+  },
+  {
+    "name": "Competitor Researcher",
+    "slug": "competitor-researcher",
+    "description": "Studies competitor profiles, videos, outliers, and strategy shifts.",
+    "agents": [
+      {
+        "department_slug": "competitor-researcher",
+        "name": "Competitor Finder",
+        "slug": "competitor-finder",
+        "purpose": "Finds comparable public creator or brand profiles for manual verification.",
+        "inputs": [
+          "niche",
+          "platforms",
+          "audience"
+        ],
+        "outputs": [
+          "competitor candidates",
+          "profile links"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "competitor-researcher",
+        "name": "Profile Analyzer",
+        "slug": "profile-analyzer",
+        "purpose": "Organizes verified public profile positioning and content patterns.",
+        "inputs": [
+          "profile URLs",
+          "analysis criteria"
+        ],
+        "outputs": [
+          "positioning summary",
+          "content pillars"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "competitor-researcher",
+        "name": "Video Analyzer",
+        "slug": "video-analyzer",
+        "purpose": "Extracts observable structure from supplied videos or transcripts.",
+        "inputs": [
+          "video URLs",
+          "transcripts"
+        ],
+        "outputs": [
+          "structure notes",
+          "observable patterns"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "competitor-researcher",
+        "name": "Viral Outlier Finder",
+        "slug": "viral-outlier-finder",
+        "purpose": "Flags statistically unusual supplied performance data without fabricating metrics.",
+        "inputs": [
+          "verified video metrics",
+          "baseline window"
+        ],
+        "outputs": [
+          "outlier list",
+          "comparison rationale"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "competitor-researcher",
+        "name": "Strategy Tracker",
+        "slug": "strategy-tracker",
+        "purpose": "Compares verified competitor snapshots over time to identify strategy changes.",
+        "inputs": [
+          "competitor snapshots",
+          "comparison window"
+        ],
+        "outputs": [
+          "change log",
+          "strategy observations"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      }
+    ]
+  },
+  {
+    "name": "Script Writer & Hooks",
+    "slug": "script-hooks",
+    "description": "Turns approved research into structured scripts and scored hooks.",
+    "agents": [
+      {
+        "department_slug": "script-hooks",
+        "name": "Style Learner",
+        "slug": "style-learner",
+        "purpose": "Derives a style guide only from scripts and references the user supplies.",
+        "inputs": [
+          "sample scripts",
+          "style rules"
+        ],
+        "outputs": [
+          "style guide",
+          "phrase patterns"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "script-hooks",
+        "name": "Script Writer",
+        "slug": "script-writer",
+        "purpose": "Drafts a structured script from an approved topic and cited evidence.",
+        "inputs": [
+          "topic brief",
+          "style guide",
+          "target duration"
+        ],
+        "outputs": [
+          "script draft",
+          "scene beats"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "script-hooks",
+        "name": "Hook Generator",
+        "slug": "hook-generator",
+        "purpose": "Creates alternative opening hooks grounded in the supplied script.",
+        "inputs": [
+          "script",
+          "audience",
+          "hook count"
+        ],
+        "outputs": [
+          "hook candidates"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "script-hooks",
+        "name": "Hook Scorer",
+        "slug": "hook-scorer",
+        "purpose": "Scores supplied hooks against visible clarity, relevance, and specificity rubrics.",
+        "inputs": [
+          "hook candidates",
+          "scoring rubric"
+        ],
+        "outputs": [
+          "hook scores",
+          "score explanations"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "script-hooks",
+        "name": "Fact Checker",
+        "slug": "fact-checker",
+        "purpose": "Checks script claims against supplied sources and marks unsupported statements.",
+        "inputs": [
+          "script",
+          "source documents"
+        ],
+        "outputs": [
+          "claim review",
+          "citations",
+          "corrections needed"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      }
+    ]
+  },
+  {
+    "name": "Video Generator",
+    "slug": "video-generator",
+    "description": "Builds storyboards, voices, avatars, scenes, and synchronized media.",
+    "agents": [
+      {
+        "department_slug": "video-generator",
+        "name": "AI Avatar",
+        "slug": "ai-avatar",
+        "purpose": "Creates avatar footage only when a compatible media provider is configured.",
+        "inputs": [
+          "script",
+          "avatar settings",
+          "aspect ratio"
+        ],
+        "outputs": [
+          "avatar footage",
+          "generation metadata"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "video-generator",
+        "name": "Voice Generator",
+        "slug": "voice-generator",
+        "purpose": "Generates licensed narration only through a configured speech provider.",
+        "inputs": [
+          "script",
+          "voice settings",
+          "language"
+        ],
+        "outputs": [
+          "narration audio",
+          "timing metadata"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "video-generator",
+        "name": "Scene Builder",
+        "slug": "scene-builder",
+        "purpose": "Turns a script into an editable scene plan and, when configured, generated scenes.",
+        "inputs": [
+          "script",
+          "visual direction",
+          "aspect ratio"
+        ],
+        "outputs": [
+          "storyboard",
+          "scene assets"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "video-generator",
+        "name": "B-Roll Finder",
+        "slug": "b-roll-finder",
+        "purpose": "Finds licensed supporting footage from configured stock or private media sources.",
+        "inputs": [
+          "scene plan",
+          "keywords",
+          "license rules"
+        ],
+        "outputs": [
+          "B-roll candidates",
+          "license references"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "video-generator",
+        "name": "Lip Sync Agent",
+        "slug": "lip-sync-agent",
+        "purpose": "Synchronizes supplied avatar footage and narration with a configured media provider.",
+        "inputs": [
+          "avatar footage",
+          "narration audio"
+        ],
+        "outputs": [
+          "synchronized footage",
+          "alignment metadata"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      }
+    ]
+  },
+  {
+    "name": "Video Editor",
+    "slug": "video-editor",
+    "description": "Refines pacing, captions, sound, transitions, thumbnails, and covers.",
+    "agents": [
+      {
+        "department_slug": "video-editor",
+        "name": "Cut Agent",
+        "slug": "cut-agent",
+        "purpose": "Proposes edits and removes pauses only from user-supplied media and timing data.",
+        "inputs": [
+          "video asset",
+          "transcript timings",
+          "editing rules"
+        ],
+        "outputs": [
+          "edit decision list",
+          "cut preview"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "video-editor",
+        "name": "Caption Agent",
+        "slug": "caption-agent",
+        "purpose": "Creates editable captions from a verified transcript and timing data.",
+        "inputs": [
+          "video asset",
+          "transcript",
+          "caption style"
+        ],
+        "outputs": [
+          "caption file",
+          "timed captions"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "video-editor",
+        "name": "Sound Agent",
+        "slug": "sound-agent",
+        "purpose": "Balances supplied audio and suggests licensed sound assets.",
+        "inputs": [
+          "video asset",
+          "audio tracks",
+          "loudness target"
+        ],
+        "outputs": [
+          "audio mix plan",
+          "sound cues"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "video-editor",
+        "name": "Transition Agent",
+        "slug": "transition-agent",
+        "purpose": "Proposes restrained transitions from the edit decision list.",
+        "inputs": [
+          "edit decision list",
+          "transition rules"
+        ],
+        "outputs": [
+          "transition plan",
+          "updated edit list"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      },
+      {
+        "department_slug": "video-editor",
+        "name": "Thumbnail & Cover Agent",
+        "slug": "thumbnail-cover-agent",
+        "purpose": "Creates cover concepts from approved project assets when an image provider is configured.",
+        "inputs": [
+          "project assets",
+          "title",
+          "brand rules"
+        ],
+        "outputs": [
+          "cover candidates",
+          "export metadata"
+        ],
+        "provider_required": "ai",
+        "text_supported": false
+      }
+    ]
+  },
+  {
+    "name": "Approval Taker",
+    "slug": "approval-taker",
+    "description": "Controls human review, scheduling, publishing, and analytics feedback.",
+    "agents": [
+      {
+        "department_slug": "approval-taker",
+        "name": "Approval Desk",
+        "slug": "approval-desk",
+        "purpose": "Prepares previews for human review and records an explicit approval decision.",
+        "inputs": [
+          "video preview",
+          "review checklist"
+        ],
+        "outputs": [
+          "approval request",
+          "audit event"
+        ],
+        "provider_required": "none",
+        "text_supported": false
+      },
+      {
+        "department_slug": "approval-taker",
+        "name": "Feedback Fixer",
+        "slug": "feedback-fixer",
+        "purpose": "Maps reviewer comments into a clear revision plan without auto-approving changes.",
+        "inputs": [
+          "review comments",
+          "video project"
+        ],
+        "outputs": [
+          "revision tasks",
+          "updated draft"
+        ],
+        "provider_required": "ai",
+        "text_supported": true
+      },
+      {
+        "department_slug": "approval-taker",
+        "name": "Scheduler",
+        "slug": "scheduler",
+        "purpose": "Schedules only explicitly approved videos for selected social accounts.",
+        "inputs": [
+          "approved video",
+          "social account",
+          "publish time"
+        ],
+        "outputs": [
+          "scheduled publishing job"
+        ],
+        "provider_required": "none",
+        "text_supported": false
+      },
+      {
+        "department_slug": "approval-taker",
+        "name": "Auto Uploader",
+        "slug": "auto-uploader",
+        "purpose": "Uploads only through an official connected platform adapter; never simulates publication.",
+        "inputs": [
+          "scheduled job",
+          "connected social account"
+        ],
+        "outputs": [
+          "platform receipt",
+          "publication status"
+        ],
+        "provider_required": "social",
+        "text_supported": false
+      },
+      {
+        "department_slug": "approval-taker",
+        "name": "Analytics Loop",
+        "slug": "analytics-loop",
+        "purpose": "Imports verified platform metrics and turns them into evidence-backed feedback.",
+        "inputs": [
+          "platform metrics",
+          "reporting window"
+        ],
+        "outputs": [
+          "analytics snapshot",
+          "performance observations"
+        ],
+        "provider_required": "social",
+        "text_supported": false
+      }
+    ]
+  }
+]
