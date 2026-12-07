@@ -82,31 +82,71 @@ export const getWorkspaceSnapshot = createServerFn({ method: "GET" })
 
 export const runAgentTest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ agentId: idSchema, input: z.string().trim().max(2000).optional() }))
+  .inputValidator(z.object({ agentId: idSchema, input: z.string().trim().min(3).max(2000) }))
   .handler(async ({ data, context }) => {
-    const { data: agent, error } = await context.supabase.from("agents").select("*").eq("id", data.agentId).single();
+    const { data: agent, error } = await context.supabase
+      .from("agents")
+      .select("id,name,slug,enabled,provider_required")
+      .eq("id", data.agentId)
+      .single();
     if (error || !agent) throw new Error("Agent not found.");
-    if (!agent.enabled) throw new Error("Enable this agent before running a demo test.");
+    if (!agent.enabled) throw new Error("Enable this agent before running it.");
 
-    const now = new Date().toISOString();
+    const serviceUrl = process.env["GOJO_ADK_SERVICE_URL"]?.replace(/\\/+$/, "");
+    if (!serviceUrl) {
+      return {
+        run: null,
+        providerStatus: "not_configured" as const,
+        message: "GOJO_ADK_SERVICE_URL is not configured on the website server. No AI request was sent and no run was recorded.",
+      };
+    }
+
+    const request = getRequest();
+    const authorization = request?.headers.get("authorization");
+    if (!authorization?.startsWith("Bearer ")) {
+      throw new Error("Your signed-in session could not be forwarded to the ADK service. Please sign in again.");
+    }
+
+    const startedAt = new Date().toISOString();
+    let response: Response;
+    try {
+      response = await fetch(`${serviceUrl}/v1/run`, {
+        method: "POST",
+        headers: { Authorization: authorization, "Content-Type": "application/json" },
+        body: JSON.stringify({ agent_slug: agent.slug, brief: data.input, evidence: "" }),
+        signal: AbortSignal.timeout(70000),
+      });
+    } catch {
+      return { run: null, providerStatus: "unreachable" as const, message: "The GOJO ADK service could not be reached. No result was recorded." };
+    }
+
+    const result = await response.json().catch(() => null) as
+      | { status?: string; output?: string; message?: string; external_provider_called?: boolean }
+      | null;
+    if (!response.ok || !result) {
+      return { run: null, providerStatus: "failed" as const, message: "The GOJO ADK service returned an invalid response. No run was recorded." };
+    }
+    if (result.status !== "completed" || !result.output) {
+      return {
+        run: null,
+        providerStatus: result.status ?? "failed",
+        message: result.message ?? "The selected agent is not configured for a live task. No output was fabricated.",
+      };
+    }
+
+    const completedAt = new Date().toISOString();
     const { data: run, error: runError } = await context.supabase.from("agent_runs").insert({
       user_id: context.userId,
       agent_id: agent.id,
-      mode: "demo",
+      mode: "live",
       status: "completed",
-      input: { text: data.input ?? null },
-      output: {
-        kind: "demo_validation",
-        message: "Demo validation only. No AI, media, research, or social provider was called.",
-        expectedOutputs: agent.outputs,
-        externalDataCreated: false,
-      },
-      actual_cost_usd: 0,
-      started_at: now,
-      completed_at: now,
+      input: { text: data.input },
+      output: { kind: "adk_text_draft", text: result.output, externalProviderCalled: result.external_provider_called === true },
+      started_at: startedAt,
+      completed_at: completedAt,
     }).select("*").single();
-    if (runError) throw new Error(runError.message);
-    return { run, providerStatus: agent.provider_required === "none" ? "not_required" : "not_configured" };
+    if (runError) throw new Error("The AI draft was generated but could not be saved to your workspace.");
+    return { run, providerStatus: "connected" as const, message: "Real ADK text draft generated. It still requires human review." };
   });
 
 export const setAgentEnabled = createServerFn({ method: "POST" })
@@ -126,7 +166,7 @@ export const saveAgentConfig = createServerFn({ method: "POST" })
     const { data: agent, error: readError } = await context.supabase.from("agents").select("config").eq("id", data.agentId).single();
     if (readError) throw new Error(readError.message);
     const previous = agent.config && typeof agent.config === "object" && !Array.isArray(agent.config) ? agent.config : {};
-    const config = { ...previous, mode: "demo", model: data.model ?? "", temperature: data.temperature, instructions: data.instructions ?? "" };
+    const config = { ...previous, mode: "adk", model: data.model ?? "", temperature: data.temperature, instructions: data.instructions ?? "" };
     const { error } = await context.supabase.from("agents").update({ config }).eq("id", data.agentId);
     if (error) throw new Error(error.message);
     await context.supabase.from("activity_logs").insert({ user_id: context.userId, actor_id: context.userId, action: "agent.configuration_saved", entity_type: "agents", entity_id: data.agentId, metadata: { mode: "demo" } });
