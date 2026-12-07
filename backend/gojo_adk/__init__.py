@@ -1,0 +1,1 @@
+"""Independent GOJO AI ADK service; never imported by the web application."""
