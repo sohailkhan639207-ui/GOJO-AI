@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796186247066,
+      "tag": "0000_create_gojo_command_center",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796186273440,
+      "tag": "0001_seed_agents_and_enforce_ownership",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796266698861,
+      "tag": "0002_repair_parent_ownership_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796357906999,
+      "tag": "0003_add_github_agent_tasks",
+      "breakpoints": true
+    }
+  ]
+}
