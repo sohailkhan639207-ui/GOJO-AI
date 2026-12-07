@@ -1,0 +1,17 @@
+{
+  "name": "GOJO AI — Social Command Center",
+  "short_name": "GOJO AI",
+  "description": "A human-approved social media automation command center with 30 specialized agents.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b09",
+  "theme_color": "#c9a84c",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/icons/gojo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/gojo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
