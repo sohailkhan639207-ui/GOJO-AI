@@ -65,4 +65,4 @@ Use a **curated skill catalog + isolated adapters**:
 
 ## Current implementation status
 
-This document is an audit and integration plan. It does **not** install upstream code, add dependencies, enable live AI, connect OAuth, run a sidecar, generate a video, or publish to YouTube/Instagram. The existing GOJO backend behavior and its six departments / 30 agents remain unchanged.
+This document is an audit and integration plan. The MIT YouTube Agent Skill pack has now been staged under `skills/external/youtube-agent-skill/` with its 11 SKILL.md files, six Python helpers, hook formulas JSON and upstream LICENSE notice. This is a source-file installation only: GOJO's ADK runtime does **not** load or execute the pack yet. No dependencies were added; no live AI, OAuth, sidecar, rendering job or publishing action was enabled. The existing GOJO backend behavior and its six departments / 30 agents remain unchanged.
