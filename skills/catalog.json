@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "name": "GOJO Curated Social Skills",
+  "purpose": "Analysis, research and content planning for YouTube and Instagram only.",
+  "execution_policy": {
+    "mode": "instruction_only",
+    "enabled": true,
+    "execute_imported_scripts": false,
+    "shell_access": false,
+    "filesystem_access_from_agents": false,
+    "external_network_from_agents": false,
+    "social_api": false,
+    "publish": false,
+    "comments": false,
+    "direct_messages": false,
+    "require_human_review": true,
+    "metrics_must_be_user_supplied_or_from_an_authorized_verified_source": true
+  },
+  "skills": [
+    {
+      "id": "yt-audit",
+      "platform": "youtube",
+      "category": "analysis",
+      "path": "skills/external/youtube-agent-skill/skills/yt-audit/SKILL.md",
+      "agent_slugs": [
+        "topic-ranker",
+        "video-analyzer",
+        "strategy-tracker",
+        "feedback-fixer"
+      ],
+      "summary": "Audit channel content, packaging, upload consistency and the highest-impact improvement.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-retention",
+      "platform": "youtube",
+      "category": "analysis",
+      "path": "skills/external/youtube-agent-skill/skills/yt-retention/SKILL.md",
+      "agent_slugs": [
+        "video-analyzer",
+        "feedback-fixer"
+      ],
+      "summary": "Analyze supplied audience-retention exports and identify evidence-backed drop-off patterns.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-viral",
+      "platform": "youtube",
+      "category": "research",
+      "path": "skills/external/youtube-agent-skill/skills/yt-viral/SKILL.md",
+      "agent_slugs": [
+        "topic-ranker",
+        "strategy-tracker"
+      ],
+      "summary": "Compare public niche videos against each channel's own baseline; no scraping or invented metrics.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-plan",
+      "platform": "youtube",
+      "category": "planning",
+      "path": "skills/external/youtube-agent-skill/skills/yt-plan/SKILL.md",
+      "agent_slugs": [
+        "strategy-tracker"
+      ],
+      "summary": "Build realistic YouTube content plans from the user's capacity and verified channel data.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-script",
+      "platform": "youtube",
+      "category": "creation",
+      "path": "skills/external/youtube-agent-skill/skills/yt-script/SKILL.md",
+      "agent_slugs": [
+        "style-learner",
+        "script-writer",
+        "hook-generator",
+        "hook-scorer"
+      ],
+      "summary": "Draft scripts and hook options with evidence and human review.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-package",
+      "platform": "youtube",
+      "category": "creation",
+      "path": "skills/external/youtube-agent-skill/skills/yt-package/SKILL.md",
+      "agent_slugs": [
+        "script-writer",
+        "hook-generator",
+        "feedback-fixer"
+      ],
+      "summary": "Improve title and thumbnail pairing; do not claim predicted CTR.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-seo",
+      "platform": "youtube",
+      "category": "creation",
+      "path": "skills/external/youtube-agent-skill/skills/yt-seo/SKILL.md",
+      "agent_slugs": [
+        "script-writer",
+        "topic-ranker"
+      ],
+      "summary": "Prepare descriptions and search terms without keyword stuffing or fabricated rankings.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-shorts",
+      "platform": "youtube",
+      "category": "repurposing",
+      "path": "skills/external/youtube-agent-skill/skills/yt-shorts/SKILL.md",
+      "agent_slugs": [
+        "script-writer",
+        "scene-builder"
+      ],
+      "summary": "Find self-contained Shorts candidates from supplied long-form transcripts.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-chapters",
+      "platform": "youtube",
+      "category": "editing",
+      "path": "skills/external/youtube-agent-skill/skills/yt-chapters/SKILL.md",
+      "agent_slugs": [
+        "video-analyzer",
+        "feedback-fixer"
+      ],
+      "summary": "Draft timestamp chapters from supplied transcripts and validate chapter structure.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "yt-edit",
+      "platform": "youtube",
+      "category": "editing",
+      "path": "skills/external/youtube-agent-skill/skills/yt-edit/SKILL.md",
+      "agent_slugs": [
+        "video-analyzer",
+        "feedback-fixer"
+      ],
+      "summary": "Provide editing and pacing guidance from supplied footage descriptions or transcripts.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-audit",
+      "platform": "instagram",
+      "category": "analysis",
+      "path": "skills/external/instagram-agent-skill/skills/ig-audit/SKILL.md",
+      "agent_slugs": [
+        "topic-ranker",
+        "profile-analyzer",
+        "video-analyzer",
+        "strategy-tracker",
+        "feedback-fixer"
+      ],
+      "summary": "Analyze supplied Instagram Insights and compare post performance against the account's own baseline.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-profile",
+      "platform": "instagram",
+      "category": "analysis",
+      "path": "skills/external/instagram-agent-skill/skills/ig-profile/SKILL.md",
+      "agent_slugs": [
+        "profile-analyzer",
+        "feedback-fixer"
+      ],
+      "summary": "Audit public/profile details and draft profile improvements; never log in to the account.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-viral",
+      "platform": "instagram",
+      "category": "research",
+      "path": "skills/external/instagram-agent-skill/skills/ig-viral/SKILL.md",
+      "agent_slugs": [
+        "topic-ranker",
+        "strategy-tracker"
+      ],
+      "summary": "Research visible public content patterns at human scale; no scraping, credential use or background crawling.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-plan",
+      "platform": "instagram",
+      "category": "planning",
+      "path": "skills/external/instagram-agent-skill/skills/ig-plan/SKILL.md",
+      "agent_slugs": [
+        "strategy-tracker"
+      ],
+      "summary": "Create content calendars using supplied account evidence and realistic capacity.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-caption",
+      "platform": "instagram",
+      "category": "creation",
+      "path": "skills/external/instagram-agent-skill/skills/ig-caption/SKILL.md",
+      "agent_slugs": [
+        "script-writer",
+        "feedback-fixer"
+      ],
+      "summary": "Draft captions and relevant search terms for human review.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-reel",
+      "platform": "instagram",
+      "category": "creation",
+      "path": "skills/external/instagram-agent-skill/skills/ig-reel/SKILL.md",
+      "agent_slugs": [
+        "style-learner",
+        "script-writer",
+        "hook-generator",
+        "hook-scorer",
+        "scene-builder"
+      ],
+      "summary": "Draft Reel scripts, hooks, on-screen text and beat sheets.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-carousel",
+      "platform": "instagram",
+      "category": "creation",
+      "path": "skills/external/instagram-agent-skill/skills/ig-carousel/SKILL.md",
+      "agent_slugs": [
+        "script-writer",
+        "scene-builder"
+      ],
+      "summary": "Draft carousel slide structure and copy; rendering remains separate.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-story",
+      "platform": "instagram",
+      "category": "creation",
+      "path": "skills/external/instagram-agent-skill/skills/ig-story/SKILL.md",
+      "agent_slugs": [
+        "script-writer"
+      ],
+      "summary": "Draft story sequences and sticker ideas; no messages or publishing.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-repurpose",
+      "platform": "instagram",
+      "category": "repurposing",
+      "path": "skills/external/instagram-agent-skill/skills/ig-repurpose/SKILL.md",
+      "agent_slugs": [
+        "script-writer",
+        "strategy-tracker"
+      ],
+      "summary": "Repurpose user-provided long-form material into platform-specific content ideas.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    },
+    {
+      "id": "ig-human",
+      "platform": "instagram",
+      "category": "quality",
+      "path": "skills/external/instagram-agent-skill/skills/ig-human/SKILL.md",
+      "agent_slugs": [
+        "style-learner",
+        "script-writer",
+        "hook-generator",
+        "feedback-fixer"
+      ],
+      "summary": "Review writing for clarity and generic phrasing; detector scores are heuristic, not proof of authorship.",
+      "enabled": true,
+      "source_license": "MIT",
+      "execution": "prompt_reference_only"
+    }
+  ],
+  "excluded_from_active_catalog": [
+    {
+      "id": "yt-comment",
+      "reason": "Comment-response drafting is outside the requested analysis and content workflow."
+    },
+    {
+      "id": "ig-comment",
+      "reason": "Engagement replies are not needed for analysis/content planning."
+    },
+    {
+      "id": "ig-dm",
+      "reason": "Direct-message workflow is excluded; no private messaging or account actions."
+    },
+    {
+      "id": "ig-reply",
+      "reason": "Reply workflow is excluded; no private messaging or account actions."
+    },
+    {
+      "id": "stickman-video-director",
+      "reason": "Standalone animation-director package is outside the YouTube/Instagram analysis skill scope; source folder removed from active skills."
+    }
+  ]
+}

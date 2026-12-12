@@ -159,3 +159,38 @@ def test_adk_supervisor_dispatches_only_selected_department_and_agent():
         await runner.close()
         assert authors == ["script_writer"]
     asyncio.run(exercise())
+
+from gojo_adk.skills import load_skill_catalog, load_skill_references
+
+
+def test_curated_skills_are_youtube_instagram_only_and_files_are_allowlisted():
+    catalog = load_skill_catalog()
+    assert len(catalog) == 20
+    assert {item["platform"] for item in catalog} == {"youtube", "instagram"}
+    ids = {item["id"] for item in catalog}
+    assert "yt-audit" in ids and "yt-retention" in ids and "ig-audit" in ids and "ig-profile" in ids
+    assert not ({"yt-comment", "ig-comment", "ig-dm", "ig-reply", "directing-stickman-videos"} & ids)
+    assert all(item["execution"] == "prompt_reference_only" for item in catalog)
+
+
+def test_skill_loader_maps_platform_guidance_to_existing_agents_without_running_scripts():
+    script_guidance = load_skill_references("script-writer")
+    assert "yt-script" in script_guidance
+    assert "ig-reel" in script_guidance
+    assert "ig-caption" in script_guidance
+    assert "hookscore.py" in script_guidance  # retained as reference text, never executed
+    research_guidance = load_skill_references("topic-ranker")
+    assert "yt-viral" in research_guidance
+    assert "ig-viral" in research_guidance
+    assert "ig-dm" not in research_guidance
+
+
+def test_adk_agent_receives_curated_skill_guidance_and_keeps_tools_disabled():
+    settings = Settings(_env_file=None, GOOGLE_API_KEY="test-only", GOJO_MODEL="test-model", GOJO_ENABLE_LIVE_AI=True)
+    app = build_adk_app(settings, load_registry())
+    nodes = [a for department in app.root_agent.sub_agents for a in department.sub_agents]
+    script = next(a for a in nodes if a.name == "script_writer")
+    assert "yt-script" in script.instruction
+    assert "ig-reel" in script.instruction
+    assert "MANDATORY EXECUTION BOUNDARY" in script.instruction
+    assert not script.tools

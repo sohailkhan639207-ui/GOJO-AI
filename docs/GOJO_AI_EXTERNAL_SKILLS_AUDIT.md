@@ -66,3 +66,18 @@ Use a **curated skill catalog + isolated adapters**:
 ## Current implementation status
 
 This document is an audit and integration plan. The MIT YouTube Agent Skill pack has now been staged under `skills/external/youtube-agent-skill/` with its 11 SKILL.md files, six Python helpers, hook formulas JSON and upstream LICENSE notice. This is a source-file installation only: GOJO's ADK runtime does **not** load or execute the pack yet. No dependencies were added; no live AI, OAuth, sidecar, rendering job or publishing action was enabled. The existing GOJO backend behavior and its six departments / 30 agents remain unchanged. The MIT Instagram Agent Skill pack has also been staged under `skills/external/instagram-agent-skill/` with all 13 SKILL.md files, its nine helper/data assets, voice template, upstream README and LICENSE, plus a GOJO `catalog.json` that keeps every skill disabled and draft-only. See `docs/INSTAGRAM_SKILL_INTEGRATION.md`. This is also a source-file import, not runtime execution; no Instagram account or API is connected.
+
+
+## Final curation decision — YouTube and Instagram analysis/content only
+
+The active GOJO skill catalog is now limited to 20 reviewed Markdown instructions:
+- YouTube: `yt-audit`, `yt-retention`, `yt-viral`, `yt-plan`, `yt-script`, `yt-package`, `yt-seo`, `yt-shorts`, `yt-chapters`, `yt-edit`.
+- Instagram: `ig-audit`, `ig-profile`, `ig-viral`, `ig-plan`, `ig-caption`, `ig-reel`, `ig-carousel`, `ig-story`, `ig-repurpose`, `ig-human`.
+
+The GOJO ADK loader reads only the allowlisted Markdown files and attaches relevant guidance to the existing text-capable agents. It never executes imported Python helpers or shell commands. The existing six-department/30-agent registry is preserved.
+
+Excluded from the active catalog and removed from the active skill folders: YouTube comment drafting, Instagram comment drafting, Instagram DM and reply workflows, and the standalone Stickman Video Director pack. Their use is outside the requested analysis/content scope. Historical repository audit notes remain for traceability.
+
+OpenMontage, Prime Agent, Scientific Agent Skills, Agency Agents, Claude-Mem, YouTube Automation Agent, Trail-Code, Codebase Memory MCP, Brahma-Echo and OpenUltron are not imported into the active runtime. No need to add their unrelated application dependencies or sidecars for this scope.
+
+**Execution boundary:** prompt-reference only; no helper script execution, account login, scraping, social API, OAuth, comments, DMs, uploads, scheduling or publishing. Metrics must come from user-provided exports or a separately verified authorized source. All drafts remain subject to human review.
