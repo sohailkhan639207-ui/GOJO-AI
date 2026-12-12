@@ -1,0 +1,21 @@
+{
+  "name": "directing-stickman-videos",
+  "upstream": "https://github.com/kaomei/stickman-video-director",
+  "upstream_tree": "638c095e301c4836c9d498816b77746dee65510e",
+  "license": "MIT",
+  "source_skill_imported": true,
+  "agent_metadata_imported": true,
+  "upstream_license_included": true,
+  "upstream_references_bundled": false,
+  "upstream_media_bundled": false,
+  "upstream_media_files": 1524,
+  "upstream_media_size_bytes": 745526407,
+  "status": "staged_not_loaded",
+  "enabled": false,
+  "mode": "planning_and_draft_only",
+  "external_video_provider_calls": false,
+  "local_render_execution": false,
+  "publishing": false,
+  "requires_human_approval": true,
+  "note": "The source SKILL.md references a large upstream references/ collection and media assets that are not bundled here. Consult the pinned upstream repository for those references. No FFmpeg, TTS, image/video provider, renderer, or publishing integration is installed by copying skill instructions."
+}
