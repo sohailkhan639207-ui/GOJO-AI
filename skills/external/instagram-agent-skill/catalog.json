@@ -1,0 +1,111 @@
+{
+  "name": "instagram-agent-skill",
+  "upstream": "https://github.com/Jakeschincariol/instagram-agent-skill",
+  "license": "MIT",
+  "upstream_author": "Jake Schincariol",
+  "integration_status": "staged_not_loaded",
+  "enabled": false,
+  "execution_policy": {
+    "mode": "draft_only",
+    "external_network": false,
+    "instagram_api": false,
+    "publish_posts": false,
+    "send_comments": false,
+    "send_dms": false,
+    "require_human_review": true
+  },
+  "skills": [
+    {
+      "id": "ig-audit",
+      "instruction": "skills/ig-audit/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-caption",
+      "instruction": "skills/ig-caption/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-carousel",
+      "instruction": "skills/ig-carousel/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-comment",
+      "instruction": "skills/ig-comment/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-dm",
+      "instruction": "skills/ig-dm/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-human",
+      "instruction": "skills/ig-human/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-plan",
+      "instruction": "skills/ig-plan/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-profile",
+      "instruction": "skills/ig-profile/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-reel",
+      "instruction": "skills/ig-reel/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-reply",
+      "instruction": "skills/ig-reply/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-repurpose",
+      "instruction": "skills/ig-repurpose/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-story",
+      "instruction": "skills/ig-story/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    },
+    {
+      "id": "ig-viral",
+      "instruction": "skills/ig-viral/SKILL.md",
+      "status": "staged_not_loaded",
+      "output": "draft_or_analysis"
+    }
+  ],
+  "local_helpers": [
+    "skills/ig-caption/caption.py",
+    "skills/ig-human/detect.py",
+    "skills/ig-human/humanize.py",
+    "skills/ig-human/slop.json",
+    "skills/ig-profile/rubric.json",
+    "skills/ig-reel/beats.py",
+    "skills/ig-reel/hooks.json",
+    "skills/ig-reel/hookscore.py",
+    "skills/ig-viral/swipe.py"
+  ],
+  "voice_template": "templates/voice.md",
+  "license_file": "LICENSE",
+  "provenance_readme": "UPSTREAM_README.md"
+}
