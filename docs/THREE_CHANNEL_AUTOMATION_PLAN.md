@@ -4,21 +4,21 @@ This is a repository implementation contract for the owner's three YouTube chann
 
 ## Channel profiles
 
-### Channel 1 — Live-to-Viral Shorts
+### Channel 1 — Anna 1 (Live-to-Viral Shorts)
 - Purpose: turn the owner's own live broadcasts, locally supplied recordings, or streams for which the owner has documented clipping/republication permission into original vertical highlight edits.
 - Ingest: accept an uploaded recording or an authenticated/authorized stream ingest. A YouTube URL or public live listing is metadata, not permission to download/rebroadcast its media.
 - Pipeline: source-rights check -> transcript/caption extraction -> candidate moment ranking (speech peaks, topic changes, chat signals only where legitimately available) -> human clip review -> vertical 9:16 crop -> subtitles -> original title/description -> render validation -> approval -> scheduled upload.
 - Never scrape, rip, or re-upload arbitrary third-party YouTube livestreams. Never assume that public visibility grants reuse rights.
 - Store source owner, permission/license evidence, source URL or private storage key, source timestamps, transcript provenance and edit lineage.
 
-### Channel 2 — Original AI Video + AI Thumbnail
+### Channel 2 — Anna 2 (Original AI Video + AI Thumbnail)
 - Purpose: publish original videos generated from owner-approved prompts/scripts, with a separately generated thumbnail.
 - Pipeline: topic brief -> source-backed script -> scene plan -> locally hosted/open-source generation adapter when a suitable GPU is available -> local TTS or owner-supplied narration -> FFmpeg render -> thumbnail generation -> preview -> approval -> scheduled upload.
 - Keep image/video generation providers pluggable. Mark a provider unavailable until a real test render succeeds. Do not silently replace AI footage with stock footage.
 - Default to local/open-source components; cloud free tiers are optional and quota-limited, never assumed to be unlimited or free forever.
 - Record model/version, license, prompt, source assets and output checksum.
 
-### Channel 3 — Rain & Nature
+### Channel 3 — Anna 3 (Rain & Nature)
 - Purpose: original rain, monsoon, clouds, nature ambience and educational weather/nature videos.
 - Sources: owner-recorded footage/audio, public-domain material, or material with a verified license allowing editing and monetized/public redistribution.
 - Pipeline: topic/season plan -> script or ambience plan -> licensed/original visual and audio assets -> captions where relevant -> FFmpeg render -> thumbnail/title/metadata -> preview -> approval -> scheduled upload.
@@ -26,7 +26,7 @@ This is a repository implementation contract for the owner's three YouTube chann
 
 ## Channel separation and controls
 
-- Create three independent channel profiles with a display name, purpose, content rules, schedule, default language, upload visibility, connected YouTube channel ID and OAuth connection status.
+- Create three independent channel profiles named **Anna 1**, **Anna 2**, and **Anna 3**, with a display name, purpose, content rules, schedule, default language, upload visibility, connected YouTube channel ID and OAuth connection status.
 - Connect each channel with its own explicit Google OAuth consent. Do not store refresh tokens in browser storage, source files, or logs.
 - Enforce account ownership: a job can publish only to the exact channel selected by its owner.
 - Default upload visibility is private during integration testing. Public publishing is enabled only after the owner explicitly configures that channel and approves the exact rendered asset.
