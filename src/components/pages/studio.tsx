@@ -6,10 +6,10 @@ import { Clapperboard, Save, Upload, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/lib/workspace-query";
-import { createVideoProject, saveVideoProject, registerMediaAsset, submitForApproval } from "@/lib/workspace.functions";
+import { createVideoProject, saveVideoProject, registerMediaAsset } from "@/lib/workspace.functions";
 import { useWorkspaceAction, WORKSPACE_QUERY_KEY } from "@/hooks/use-workspace-action";
 import type { MediaAsset, VideoProject } from "@/lib/workspace-types";
-import { DemoNotice, EmptyState, PageHeader, StatusBadge } from "@/components/workspace-ui";
+import { EmptyState, PageHeader, StatusBadge } from "@/components/workspace-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,17 +20,16 @@ export function VideoStudioPage() {
   const data = useWorkspace();
   const [title, setTitle] = useState("");
   const [scriptId, setScriptId] = useState("none");
-  const create = useWorkspaceAction(createVideoProject, "Demo video project created. No video generated.");
+  const create = useWorkspaceAction(createVideoProject, "Draft project saved. No video has been rendered.");
   const scripts = data.scripts.filter(script => script.fact_check_status === "verified");
   return <>
-    <PageHeader eyebrow="Studio / Production" title="Video Studio" description="Your storyboards and private media projects." />
-    <DemoNotice>Projects are demo production records. Video generation, voiceover, rendering, and stock-media providers are not connected.</DemoNotice>
+    <PageHeader eyebrow="Studio / Production" title="Video Studio" description="Create and edit real 9:16 Shorts projects. A draft is not a rendered video." />
     <form className="mb-8 grid gap-4 border-y py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end" onSubmit={e => { e.preventDefault(); create.mutate({ title, ...(scriptId !== "none" ? { scriptId } : {}) }, { onSuccess: () => setTitle("") }); }}>
       <div className="space-y-2"><Label htmlFor="video-title">Project title</Label><Input id="video-title" required minLength={3} maxLength={240} value={title} onChange={e => setTitle(e.target.value)} /></div>
       <div className="min-w-0 space-y-2"><Label htmlFor="video-script">Verified script</Label><Select value={scriptId} onValueChange={setScriptId}><SelectTrigger id="video-script"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Blank storyboard (no script)</SelectItem>{scripts.map(script => <SelectItem key={script.id} value={script.id}>{script.title}</SelectItem>)}</SelectContent></Select></div>
       <Button disabled={create.isPending}><Clapperboard />{create.isPending ? "Creating…" : "Create project"}</Button>
     </form>
-    {data.videos.length === 0 ? <EmptyState title="No video projects yet" description="Create a storyboard or start with a verified script." /> : <div className="grid gap-4 lg:grid-cols-2">{data.videos.map(video => <article key={video.id} className="min-w-0 rounded-lg border bg-card p-5"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3"><h2 className="break-words text-xl font-semibold">{video.title}</h2><StatusBadge status={video.status} /></div><p className="mt-3 text-xs text-muted-foreground">{video.demo_mode ? "Demo production project" : "Manual project"} · {data.media.filter(asset => asset.video_project_id === video.id).length} private assets</p><p className="mt-3 break-words text-sm text-muted-foreground">{data.scripts.find(script => script.id === video.script_id)?.title ?? "Blank storyboard"}</p><Button className="mt-4" variant="outline" asChild><Link to="/editor">Open editor</Link></Button></article>)}</div>}
+    {data.videos.length === 0 ? <EmptyState title="No video projects yet" description="Create a real draft project. Rendering stays unavailable until a verified production worker is connected." /> : <div className="grid gap-4 lg:grid-cols-2">{data.videos.map(video => <article key={video.id} className="min-w-0 rounded-lg border bg-card p-5"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3"><h2 className="break-words text-xl font-semibold">{video.title}</h2><StatusBadge status={video.status} /></div><p className="mt-3 text-xs text-muted-foreground">Draft record · {data.media.filter(asset => asset.video_project_id === video.id).length} private assets · not a rendered video</p><p className="mt-3 break-words text-sm text-muted-foreground">{data.scripts.find(script => script.id === video.script_id)?.title ?? "Blank storyboard"}</p><Button className="mt-4" variant="outline" asChild><Link to="/editor">Open editor</Link></Button></article>)}</div>}
   </>;
 }
 
@@ -60,7 +59,6 @@ function ProjectEditor({ video }: { video: VideoProject }) {
   const [file, setFile] = useState<File | null>(null);
   const [fileKey, setFileKey] = useState(0);
   const save = useWorkspaceAction(saveVideoProject, "Project saved.");
-  const submit = useWorkspaceAction(submitForApproval, "Human review requested. Publishing remains locked.");
   const register = useServerFn(registerMediaAsset);
   const locked = ["pending_approval", "approved", "scheduled", "published"].includes(video.status);
   const assets = data.media.filter(asset => asset.video_project_id === video.id);
@@ -82,11 +80,11 @@ function ProjectEditor({ video }: { video: VideoProject }) {
   }
   return <div className="mt-6 space-y-6">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3"><h2 className="break-words font-display text-2xl">{video.title}</h2><StatusBadge status={video.status} /></div>
-    {locked && <DemoNotice>This review candidate is locked against editing. Request changes in Approval Queue before changing it.</DemoNotice>}
+    {locked && <p className="rounded-lg border p-3 text-sm text-muted-foreground">This review candidate is locked against editing. Request changes in Approval Queue before changing it.</p>}
     <form className="space-y-4" onSubmit={e => { e.preventDefault(); save.mutate({ videoId: video.id, title, storyboard, editingNotes, readyForPreview: false }); }}>
       <div className="space-y-2"><Label htmlFor="edit-title">Project title</Label><Input id="edit-title" required minLength={3} maxLength={240} value={title} disabled={locked} onChange={e => setTitle(e.target.value)} /></div>
       <div className="grid gap-4 lg:grid-cols-2"><div className="space-y-2"><Label htmlFor="storyboard">Storyboard (JSON or one scene per line)</Label><Textarea id="storyboard" className="min-h-52" maxLength={12000} value={storyboard} disabled={locked} onChange={e => setStoryboard(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="editing-notes">Editing notes</Label><Textarea id="editing-notes" className="min-h-52" maxLength={12000} value={editingNotes} disabled={locked} onChange={e => setEditingNotes(e.target.value)} /></div></div>
-      <div className="flex flex-wrap gap-3"><Button disabled={locked || uploading || save.isPending}><Save />Save draft</Button><Button type="button" variant="outline" disabled={locked || uploading || save.isPending || title.trim().length < 3} onClick={() => save.mutate({ videoId: video.id, title, storyboard, editingNotes, readyForPreview: true })}><Eye />Save for preview</Button><Button type="button" disabled={locked || dirty || uploading || save.isPending || submit.isPending || video.status !== "preview"} onClick={() => submit.mutate({ videoId: video.id })}>Request human approval</Button></div>
+      <div className="flex flex-wrap gap-3"><Button disabled={locked || uploading || save.isPending}><Save />Save draft</Button></div>
     </form>
     <section className="border-t pt-6"><h3 className="text-lg font-semibold">Private media</h3><div className="mt-4 flex flex-col gap-3 sm:flex-row"><Input key={fileKey} aria-label="Private media file" type="file" accept="image/*,video/*,audio/*" disabled={locked || uploading} onChange={e => setFile(e.target.files?.[0] ?? null)} /><Button variant="outline" disabled={!file || locked || uploading} onClick={() => void upload()}><Upload />{uploading ? "Uploading…" : "Upload privately"}</Button></div>{assets.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No media uploaded. This storyboard is not a rendered video.</p> : <div className="mt-4">{assets.map(asset => <MediaPreview key={asset.id} asset={asset} />)}</div>}</section>
   </div>;
