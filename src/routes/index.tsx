@@ -43,10 +43,10 @@ function LandingPage() {
             <Button asChild size="lg" className="h-12 px-7 shadow-gold"><Link to="/auth" search={{ redirect: undefined }}>Enter command center <ArrowRight /></Link></Button>
             <Button asChild size="lg" variant="outline" className="h-12"><Link to="/auth" search={{ redirect: undefined }}>Create your workspace</Link></Button>
           </div>
-          <p className="mt-5 text-xs leading-5 text-muted-foreground">Demo-first by default. No paid provider calls, social connections, or fabricated analytics.</p>
+          <p className="mt-5 text-xs leading-5 text-muted-foreground">Real integrations only. Unconfigured services remain visibly disconnected; no simulated output or analytics.</p>
         </div>
         <div className="panel-premium rounded-3xl border border-primary/20 p-6 shadow-gold sm:p-8">
-          <div className="flex items-center justify-between border-b pb-5"><span className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Operating system</span><span className="size-2 rounded-full bg-success shadow-[0_0_16px_var(--success)]" /></div>
+          <div className="flex items-center justify-between border-b pb-5"><span className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Operating system</span><span className="size-2 rounded-full bg-muted-foreground/50" /></div>
           <div className="mt-6 space-y-6">
             {[["30", "Specialized agents"], ["6", "Focused departments"], ["1", "Required human approval"]].map(([value, label]) => <div key={label} className="flex items-end justify-between gap-4"><span className="font-display text-5xl text-primary">{value}</span><span className="pb-1 text-right text-sm text-muted-foreground">{label}</span></div>)}
           </div>
