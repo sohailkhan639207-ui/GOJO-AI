@@ -1,48 +1,73 @@
-# GOJO AI — API setup checklist
+# GOJO AI — Real API and OAuth setup
 
-This file distinguishes credentials used by the current code from future provider adapters. Adding a key does not automatically implement an adapter.
+This project is configured for three Shorts-only channels: **Anna 1**, **Anna 2**, and **Anna 3**. This document separates credentials that the current code actually reads from integrations that are still pending. A key being present is never treated as proof that a provider works.
 
-## 1. Required for the current AI text-draft milestone
+## 1. Add these first (current backend)
 
-| Environment variable | Where to get it | Purpose |
+| Variable | Where it goes | Purpose | Status |
+|---|---|---|---|
+| `VITE_SUPABASE_URL` | Website build environment | Supabase project URL used by the browser | Required |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Website build environment | Public/publishable Supabase key | Required |
+| `SUPABASE_URL` | Website server environment | Supabase URL used by server functions | Required |
+| `SUPABASE_PUBLISHABLE_KEY` | Website server environment | Publishable key used with the signed-in user's JWT | Required |
+| `GOJO_AUTH_URL` | Python backend secrets | Same Supabase project URL; validates GOJO sessions | Required |
+| `GOJO_AUTH_PUBLIC_KEY` | Python backend secrets | Same Supabase publishable/legacy anon key; never a service-role key | Required |
+| `GOOGLE_API_KEY` | Python backend secrets | Gemini API key for the existing Google ADK text-draft endpoint | Required for Gemini |
+| `GOJO_MODEL` | Python backend secrets | Exact Gemini model ID enabled for your Google AI account | Required for Gemini |
+| `GOJO_ENABLE_LIVE_AI` | Python backend secrets | Set to `true` only after the Gemini key/model are configured | Explicit opt-in |
+| `GOJO_ALLOWED_ORIGINS` | Python backend secrets | Exact HTTPS website origin allowed by CORS | Required on deployment |
+| `GOJO_REQUEST_TIMEOUT_SECONDS` | Python backend secrets | Request timeout; start with `60` | Optional (default 60) |
+
+The current Python backend reads `GOOGLE_API_KEY`. It does **not** currently read `GOJO_DEFAULT_PROVIDER`, `OPENAI_API_KEY`, or `OPENROUTER_API_KEY` for agent execution. Do not add alternate provider keys expecting them to activate an adapter.
+
+## 2. YouTube — three separate channel connections
+
+| Credential / setting | Where to configure it | Purpose |
 |---|---|---|
-| `GOOGLE_API_KEY` | Google AI Studio / Gemini API | Calls the Gemini model from the Python Google ADK service. |
-| `GOJO_MODEL` | A model ID supported by the Gemini API account | Selects the model; choose a low-cost/available model and check current quotas before enabling. |
-| `GOJO_ENABLE_LIVE_AI` | Set locally/deployment config to `true` only after setup | Explicit opt-in switch. Defaults to `false`. |
-| `GOJO_AUTH_URL` | Existing GOJO Supabase project URL | Validates the signed-in user's bearer token. |
-| `GOJO_AUTH_PUBLIC_KEY` | Existing Supabase publishable/anon key used by this project | Auth client configuration for the ADK service. It is not a service-role key. |
-| `GOJO_ALLOWED_ORIGINS` | Your deployed GOJO website origin | Exact browser origin allowed to call the service. |
-| `GOJO_REQUEST_TIMEOUT_SECONDS` | Choose 60 initially | Server request timeout (1–120 seconds). |
+| Google OAuth Web Client ID | Supabase Dashboard → Authentication → Providers → Google | Starts the real Google consent flow |
+| Google OAuth Client Secret | Same Google provider settings in Supabase | Server-side OAuth client secret |
+| Authorized redirect URI | Google Cloud OAuth client | Must match the Supabase callback URI shown in Supabase Google provider settings |
+| YouTube Data API v3 enabled | Google Cloud project → APIs & Services | Enables channel lookup, upload and analytics API access |
+| `YOUTUBE_API_KEY` | Backend secret, only when public research adapter is added | Public YouTube metadata/search; **cannot upload** |
 
-The existing frontend also reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` at build time (or `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server runtime). These belong in the frontend hosting environment. They are public/publishable values, not service-role secrets.
+Each Anna channel must be connected to the correct YouTube channel through Google OAuth and verified by the YouTube API. The refresh token is obtained from OAuth; do not paste it into chat, source code, browser variables, or GitHub. The secure token-storage and three-channel OAuth callback still need implementation and verification in this branch. Until then, show **Not Connected** and keep publishing disabled.
 
-## 2. Optional integrations — collect only when that feature is ready
+Required scopes for the future YouTube connect flow should be least-privilege: `https://www.googleapis.com/auth/youtube.readonly` for channel verification and `https://www.googleapis.com/auth/youtube.upload` for uploads. Request additional scopes only if a specific implemented feature requires them.
 
-| Feature | Provider / credential | Needed for |
+## 3. Video, voice and captions
+
+| Capability | Free-first implementation | API key |
 |---|---|---|
-| YouTube research | YouTube Data API v3 API key | Public video/channel search and metadata within quota. |
-| YouTube publishing | Google OAuth 2.0 Web/Desktop client ID + client secret, and user consent | Uploading to the user's own channel. An API key alone cannot upload. Use least-privilege scopes. |
-| Stock footage | Pexels API key | Search licensed stock video/photos; check each asset's license and attribution rules. |
-| Alternate AI text | Groq or OpenRouter API key | Optional model fallback; requires a separate provider adapter and server-side config. |
-| Speech / voice | Google Cloud Text-to-Speech credentials OR a chosen speech provider key | Narration generation; not wired by the current ADK text endpoint. |
-| Speech recognition | Google Cloud Speech-to-Text credentials OR a chosen transcription provider key | Transcription and captions; not wired yet. |
-| Generated video / avatar | A selected video-generation provider's API key | Video/avatar generation; provider, pricing and rights must be reviewed before implementation. |
-| File storage | Cloudflare R2 access key + secret + bucket + endpoint, or Supabase Storage | Store generated media. Not required for current text drafting. |
-| Observability | Sentry DSN (optional) | Error monitoring; never send prompts/secrets in logs. |
+| Video assembly, crop, captions burn-in, audio mix, MP4 validation | FFmpeg on a compatible worker | None |
+| Local speech synthesis | Piper or Kokoro with a model whose license is checked | None |
+| Local speech-to-text | whisper.cpp or faster-whisper on compatible compute | None |
+| Original AI video generation | A real local/open-source model adapter after a compatible GPU/runtime is verified | No cloud key for local inference |
+| Optional licensed stock footage | Pexels or Pixabay, only if needed and each asset license is checked | `PEXELS_API_KEY` or `PIXABAY_API_KEY` |
 
-Do not sign up for all optional services at once. Pick one provider for each capability, check current terms, age eligibility, pricing and quota, and integrate it behind a server-side adapter before adding its key.
+There is currently no verified AI video-generation provider wired into GOJO AI. Do not treat stock footage plus FFmpeg as AI video generation. A provider must pass a real render test before it can be marked verified. Local/open-source software can still require a capable GPU, storage, bandwidth and electricity.
 
-## 3. Safe secret handling
+Optional cloud voice providers previously considered: Google Cloud Text-to-Speech, Google Cloud Speech-to-Text, or ElevenLabs. These may have quotas or charges; do not add them unless the account holder checks current pricing and explicitly chooses one. Local Piper/Kokoro and whisper.cpp do not need those API keys.
 
-- Never paste API keys, OAuth client secrets, refresh tokens, passwords or recovery codes into ChatGPT, GitHub source files, screenshots, or frontend `VITE_*` variables.
-- Add secrets only in the backend host's encrypted Environment Variables / Secrets page. For local testing, use `backend/.env`, which must remain ignored by Git.
-- If a secret is ever committed or shared, revoke/rotate it immediately.
-- Do not create or share a Supabase service-role key for this setup. The current ADK backend uses the signed-in user's bearer token for owner-scoped reads.
-- Keep publishing disabled until the user has connected their own account and explicitly approved the exact video. The current publishing gate is a check only; no upload adapter is implemented.
+## 4. Keep these disabled for now
 
-## 4. Current implementation status
+- **Instagram:** keep disconnected/disabled as previously requested. Later Instagram Graph API setup will require a Meta Developer App, `META_APP_ID`, `META_APP_SECRET`, an eligible professional Instagram account, OAuth consent, and the correct account/token permissions. No Instagram upload is implemented now.
+- **OpenAI / OpenRouter:** `OPENAI_API_KEY` and `OPENROUTER_API_KEY` are optional future providers, not required for the current Gemini endpoint. They do not become active just by adding keys.
+- **Creatomate / Shotstack:** `CREATOMATE_API_KEY` and `SHOTSTACK_API_KEY` are not part of the free-first build and must remain unused unless separately approved.
+- **`YOUTUBE_REFRESH_TOKEN`:** do not manually enter one. The OAuth flow should obtain and store it securely after the channel owner grants consent.
 
-- The Python Google ADK service supports Gemini text drafts for registry agents marked `text_supported`.
-- The registry retains six departments and 30 agents.
-- Research discovery, video/avatar generation, speech, stock search, editing/rendering, analytics and social publishing adapters are not implemented by the current ADK service. They must not be shown as live just because a key is present.
-- The frontend and backend still need a deployed HTTPS bridge and end-to-end verification before the website can call the ADK service.
+## 5. Security rules
+
+- Never paste API keys, OAuth secrets, refresh tokens, passwords, recovery codes, or service-role keys into ChatGPT, GitHub files, screenshots, or frontend `VITE_*` variables.
+- Put private credentials only in the relevant provider dashboard's encrypted secrets/environment settings.
+- Never expose a Supabase service-role/secret key in the browser. The current backend uses the signed-in user's bearer token and RLS.
+- Do not store OAuth refresh tokens in browser local storage, public database rows, logs, or source code. The channel-token vault must encrypt them server-side before any publishing is enabled.
+- A connected status requires a successful provider verification and the exact returned channel ID. Key presence alone is only `configured_not_verified`.
+- Every video must be an actual rendered 9:16 MP4 before approval/publishing. A storyboard or uploaded source file is not a generated video.
+
+## 6. Current implementation boundary
+
+- Existing live capability: authenticated Gemini text drafts through the Google ADK endpoint, when configured and explicitly enabled.
+- Existing project data: Supabase workspace, 6 departments and 30 agent definitions. This does not mean all 30 agents have real external tools or are actively running.
+- Not yet verified/live: three-channel Google OAuth token vault, YouTube upload adapter, live stream ingest/clipping, AI video generation, TTS, transcription/caption pipeline, durable worker, and real analytics importer.
+- Instagram remains disabled.
+- All three channels are Shorts-only: vertical 9:16, no landscape output, maximum 180 seconds, default target 45 seconds. Actual publishing stays paused until real adapters pass tests and the owner approves the exact video.
