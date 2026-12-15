@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "project": "GOJO-AI",
+  "mode": "free_first_open_source",
+  "publishing_default_visibility": "private",
+  "human_approval_required": true,
+  "public_upload_requires_explicit_channel_setting": true,
+  "global_pause": true,
+  "channels": [
+    {
+      "id": "channel-1-live-shorts",
+      "slot": 1,
+      "name": "Live-to-Viral Shorts",
+      "purpose": "Create vertical highlight Shorts from owner-owned or explicitly licensed live broadcasts and recordings.",
+      "pipeline": ["rights_check", "ingest_authorized_source", "transcribe", "rank_highlight_moments", "human_clip_review", "vertical_crop", "captions", "metadata", "render_validate", "human_approval", "schedule", "youtube_upload"],
+      "source_policy": {
+        "allowed": ["owner_recording", "owner_authorized_stream_ingest", "documented_licensed_media"],
+        "blocked": ["arbitrary_public_youtube_url", "unlicensed_third_party_live_stream"],
+        "require_permission_evidence": true
+      },
+      "default_language": "hi",
+      "aspect_ratio": "9:16",
+      "oauth_connection": "not_configured",
+      "automation": "paused"
+    },
+    {
+      "id": "channel-2-ai-video",
+      "slot": 2,
+      "name": "Original AI Videos & Thumbnails",
+      "purpose": "Create original AI videos and separately generated AI thumbnails using verified local/open-source model adapters.",
+      "pipeline": ["topic", "script", "scene_plan", "local_video_generation", "local_voice_or_owner_audio", "thumbnail_generation", "ffmpeg_render", "render_validate", "human_approval", "schedule", "youtube_upload"],
+      "default_language": "hi",
+      "aspect_ratio": "9:16",
+      "video_provider": "not_configured",
+      "thumbnail_provider": "not_configured",
+      "oauth_connection": "not_configured",
+      "automation": "paused"
+    },
+    {
+      "id": "channel-3-rain-nature",
+      "slot": 3,
+      "name": "Rain & Nature",
+      "purpose": "Create original rain, monsoon, clouds, nature ambience and educational weather/nature videos.",
+      "pipeline": ["topic_plan", "source_and_license_check", "script_or_ambience_plan", "visual_audio_assembly", "ffmpeg_render", "render_validate", "metadata_thumbnail", "human_approval", "schedule", "youtube_upload"],
+      "source_policy": {
+        "allowed": ["owner_recorded_media", "public_domain", "verified_redistribution_license"],
+        "require_license_metadata": true,
+        "current_weather_claim_requires_source_and_timestamp": true
+      },
+      "default_language": "hi",
+      "aspect_ratio": "9:16",
+      "oauth_connection": "not_configured",
+      "automation": "paused"
+    }
+  ],
+  "worker": {
+    "required": true,
+    "status": "not_configured",
+    "must_be_durable": true,
+    "retry": {"max_attempts": 5, "strategy": "exponential_backoff_with_jitter"},
+    "idempotency_required": true,
+    "health_check_required": true
+  },
+  "free_source_policy": {
+    "paid_providers_enabled": false,
+    "local_open_source_preferred": true,
+    "external_free_tiers_are_quota_limited": true,
+    "never_claim_unlimited_free_hosting": true
+  }
+}
