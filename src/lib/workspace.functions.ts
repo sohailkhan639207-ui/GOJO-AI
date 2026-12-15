@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PIPELINE_STAGES, stageIndex } from "@/lib/workflow";
 
 const idSchema = z.string().uuid();
 const providerSchema = z.enum(["gemini", "openrouter", "openai", "youtube", "instagram", "facebook", "tiktok", "linkedin", "x"]);
@@ -170,7 +169,7 @@ export const saveAgentConfig = createServerFn({ method: "POST" })
     const config = { ...previous, mode: "adk", model: data.model ?? "", temperature: data.temperature, instructions: data.instructions ?? "" };
     const { error } = await context.supabase.from("agents").update({ config }).eq("id", data.agentId);
     if (error) throw new Error(error.message);
-    await context.supabase.from("activity_logs").insert({ user_id: context.userId, actor_id: context.userId, action: "agent.configuration_saved", entity_type: "agents", entity_id: data.agentId, metadata: { mode: "demo" } });
+    await context.supabase.from("activity_logs").insert({ user_id: context.userId, actor_id: context.userId, action: "agent.configuration_saved", entity_type: "agents", entity_id: data.agentId, metadata: { mode: "configuration_only" } });
     return { saved: true };
   });
 
@@ -399,39 +398,3 @@ export const updateProfile = createServerFn({ method: "POST" })
     return { saved: true };
   });
 
-export const createDemoWorkflow = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ topicTitle: z.string().trim().min(3).max(240) }))
-  .handler(async ({ data, context }) => {
-    const { data: topic, error: topicError } = await context.supabase.from("topics").insert({ user_id: context.userId, title: data.topicTitle, source: "manual_demo_workflow" }).select("*").single();
-    if (topicError) throw new Error(topicError.message);
-    const stages = PIPELINE_STAGES.map((stage, index) => ({ id: stage.id, status: index === 0 ? "current" : "pending", externalProviderCalled: false }));
-    const { data: workflow, error } = await context.supabase.from("workflow_runs").insert({ user_id: context.userId, topic_id: topic.id, mode: "demo", status: "running", current_stage: "research", stages }).select("*").single();
-    if (error) throw new Error(error.message);
-    return workflow;
-  });
-
-export const advanceDemoWorkflow = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ workflowId: idSchema }))
-  .handler(async ({ data, context }) => {
-    const { data: workflow, error } = await context.supabase.from("workflow_runs").select("*").eq("id", data.workflowId).single();
-    if (error) throw new Error(error.message);
-    const currentIndex = stageIndex(workflow.current_stage);
-    if (currentIndex < 0 || currentIndex >= PIPELINE_STAGES.length - 1) return { status: "completed" };
-    const currentStage = PIPELINE_STAGES[currentIndex];
-    if (!currentStage) throw new Error("Unknown workflow stage.");
-    if (currentStage.id === "human_approval") {
-      if (!workflow.video_project_id) return { status: "waiting_approval" };
-      const { data: approval } = await context.supabase.from("approvals").select("status").eq("video_project_id", workflow.video_project_id).maybeSingle();
-      if (approval?.status !== "approved") return { status: "waiting_approval" };
-    }
-    if (currentStage.id === "publish" || currentStage.id === "analytics") return { status: "not_configured" };
-    const nextStage = PIPELINE_STAGES[currentIndex + 1];
-    if (!nextStage) return { status: "completed" };
-    const stages = PIPELINE_STAGES.map((stage, index) => ({ id: stage.id, status: index <= currentIndex ? "completed" : index === currentIndex + 1 ? "current" : "pending", externalProviderCalled: false }));
-    const status = nextStage.id === "human_approval" ? "waiting_approval" : "running";
-    const { error: updateError } = await context.supabase.from("workflow_runs").update({ current_stage: nextStage.id, stages, status }).eq("id", data.workflowId);
-    if (updateError) throw new Error(updateError.message);
-    return { status, currentStage: nextStage.id };
-  });
