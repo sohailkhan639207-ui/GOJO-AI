@@ -58,7 +58,7 @@ def test_publishing_check_requires_existing_gojo_login() -> None:
 
 
 def test_adk_graph_cannot_be_built_until_live_ai_is_explicitly_enabled() -> None:
-    settings = Settings(_env_file=None, enable_live_ai=False, model="", google_api_key="")
+    settings = Settings(_env_file=None)
     try:
         build_adk_app(settings, load_registry())
     except ValueError as exc:
