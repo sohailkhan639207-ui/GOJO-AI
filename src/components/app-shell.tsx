@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Activity, BarChart3, Building2, CalendarDays, CheckCheck, ChevronLeft, ChevronRight, Clapperboard, Download, FileVideo2, FlaskConical, Github, Cable as IntegrationsIcon, LayoutDashboard, LogOut, Menu, PenTool, Search, Settings, Sparkles, UsersRound } from "lucide-react";
+import { Activity, BarChart3, Building2, CalendarDays, CheckCheck, ChevronLeft, ChevronRight, Clapperboard, Download, FileVideo2, Github, Cable as IntegrationsIcon, LayoutDashboard, LogOut, Menu, PenTool, Search, Settings, Sparkles, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLockup, BrandMark } from "@/components/brand";
@@ -97,7 +97,7 @@ export function AppShell() {
         ))}
       </nav>
       <div className="border-t border-sidebar-border p-3">
-        {(!collapsed || mobile) && <div className="mb-3 rounded-xl border border-primary/15 bg-primary/5 p-3"><div className="flex items-center gap-2 text-xs font-semibold text-primary"><FlaskConical className="size-3.5" /> Demo-first mode</div><p className="mt-1.5 text-[10px] leading-4 text-muted-foreground">No paid calls. No fabricated output.</p></div>}
+        {(!collapsed || mobile) && <div className="mb-3 rounded-xl border border-border bg-card p-3"><div className="text-xs font-semibold text-foreground">Live-only operation</div><p className="mt-1.5 text-[10px] leading-4 text-muted-foreground">Unconfigured integrations stay disconnected. No simulated results.</p></div>}
         <button onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} className={cn("hidden h-9 w-full items-center gap-3 rounded-lg px-3 text-xs text-muted-foreground hover:bg-sidebar-accent md:flex", collapsed && "justify-center px-2")}>{collapsed ? <ChevronRight className="size-4" /> : <><ChevronLeft className="size-4" /> Collapse navigation</>}</button>
       </div>
     </>
@@ -110,7 +110,7 @@ export function AppShell() {
       <div className={cn("transition-[padding] md:pl-[264px]", collapsed && "md:pl-[76px]")}>
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3"><Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu /></Button><div className="min-w-0"><div className="truncate text-sm font-semibold">{current?.label ?? "Command Center"}</div><div className="hidden text-[10px] uppercase tracking-[0.16em] text-muted-foreground sm:block">GOJO AI / Private workspace</div></div></div>
-          <div className="flex items-center gap-1.5 sm:gap-3"><Badge variant="outline" className="hidden border-primary/25 bg-primary/5 text-primary sm:inline-flex">Demo mode</Badge><Button variant="ghost" size="sm" onClick={() => void install()} aria-label="Install GOJO AI"><Download /> <span className="hidden sm:inline">Install app</span></Button><div className="hidden max-w-40 truncate text-xs text-muted-foreground lg:block">{email}</div><Button variant="ghost" size="icon" onClick={() => void signOut()} aria-label="Sign out" title="Sign out"><LogOut /></Button></div>
+          <div className="flex items-center gap-1.5 sm:gap-3"><Badge variant="outline" className="hidden border-border text-muted-foreground sm:inline-flex">Live-only · fail closed</Badge><Button variant="ghost" size="sm" onClick={() => void install()} aria-label="Install GOJO AI"><Download /> <span className="hidden sm:inline">Install app</span></Button><div className="hidden max-w-40 truncate text-xs text-muted-foreground lg:block">{email}</div><Button variant="ghost" size="icon" onClick={() => void signOut()} aria-label="Sign out" title="Sign out"><LogOut /></Button></div>
         </header>
         <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8"><Outlet /></main>
       </div>
