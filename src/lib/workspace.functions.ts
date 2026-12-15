@@ -233,14 +233,14 @@ export const createVideoProject = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
       if (script.fact_check_status !== "verified") throw new Error("Review and verify the script fact check before creating its video project.");
     }
-    const { data: video, error } = await context.supabase.from("video_projects").insert({ user_id: context.userId, title: data.title, script_id: data.scriptId ?? null, demo_mode: true }).select("*").single();
+    const { data: video, error } = await context.supabase.from("video_projects").insert({ user_id: context.userId, title: data.title, script_id: data.scriptId ?? null, demo_mode: false }).select("*").single();
     if (error) throw new Error(error.message);
     return video;
   });
 
 export const saveVideoProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ videoId: idSchema, title: z.string().trim().min(3).max(240), storyboard: z.string().trim().max(12000), editingNotes: z.string().trim().max(12000), readyForPreview: z.boolean() }))
+  .inputValidator(z.object({ videoId: idSchema, title: z.string().trim().min(3).max(240), storyboard: z.string().trim().max(12000), editingNotes: z.string().trim().max(12000), readyForPreview: z.boolean().default(false) }))
   .handler(async ({ data, context }) => {
     let storyboard: Array<{ note: string }> = [];
     let editDecisionList: Record<string, string> = {};
@@ -252,7 +252,7 @@ export const saveVideoProject = createServerFn({ method: "POST" })
       if (data.storyboard) storyboard = data.storyboard.split("\n").filter(Boolean).map((note) => ({ note }));
     }
     editDecisionList = { notes: data.editingNotes };
-    const { error } = await context.supabase.from("video_projects").update({ title: data.title, storyboard, edit_decision_list: editDecisionList, status: data.readyForPreview ? "preview" : "editing" }).eq("id", data.videoId);
+    const { error } = await context.supabase.from("video_projects").update({ title: data.title, storyboard, edit_decision_list: editDecisionList, status: "editing" }).eq("id", data.videoId);
     if (error) throw new Error(error.message);
     return { saved: true };
   });
@@ -273,7 +273,14 @@ export const submitForApproval = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: video, error: readError } = await context.supabase.from("video_projects").select("status").eq("id", data.videoId).single();
     if (readError) throw new Error(readError.message);
-    if (video.status !== "preview") throw new Error("Move the project to Preview before requesting approval.");
+    const { data: renderedAssets, error: assetError } = await context.supabase.from("media_assets").select("id,mime_type,size_bytes,metadata").eq("video_project_id", data.videoId).eq("kind", "video");
+    if (assetError) throw new Error(assetError.message);
+    const hasVerifiedShort = (renderedAssets ?? []).some((asset) => {
+      const metadata = asset.metadata && typeof asset.metadata === "object" && !Array.isArray(asset.metadata) ? asset.metadata : {};
+      return asset.mime_type === "video/mp4" && (asset.size_bytes ?? 0) > 0 && metadata["render_verified"] === true && metadata["aspect_ratio"] === "9:16" && typeof metadata["duration_seconds"] === "number" && metadata["duration_seconds"] > 0 && metadata["duration_seconds"] <= 180;
+    });
+    if (!hasVerifiedShort) throw new Error("Approval blocked: a real, verified 9:16 Shorts MP4 (maximum 180 seconds) must be rendered by the production worker first.");
+    if (video.status !== "preview") throw new Error("A verified render must be moved to Preview before requesting approval.");
     const { data: approval, error } = await context.supabase.from("approvals").upsert({ user_id: context.userId, video_project_id: data.videoId, status: "pending", decided_at: null }, { onConflict: "video_project_id" }).select("*").single();
     if (error) throw new Error(error.message);
     const { error: updateError } = await context.supabase.from("video_projects").update({ status: "pending_approval" }).eq("id", data.videoId);
