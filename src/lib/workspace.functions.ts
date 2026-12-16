@@ -93,7 +93,7 @@ export const runAgentTest = createServerFn({ method: "POST" })
     if (error || !agent) throw new Error("Agent not found.");
     if (!agent.enabled) throw new Error("Enable this agent before running it.");
 
-    const serviceUrl = process.env["GOJO_ADK_SERVICE_URL"]?.replace(/\\/+$/, "");
+    const serviceUrl = process.env["GOJO_ADK_SERVICE_URL"]?.replace(/\/+$/, "");
     if (!serviceUrl) {
       return {
         run: null,
