@@ -59,6 +59,10 @@ Then open `http://127.0.0.1:8090/health` and `http://127.0.0.1:8090/docs`.
 
 Build the production container from the repository root with `docker build -t gojo-adk ./backend`.
 
+## Current audit and owner requirements
+
+See [docs/AUDIT_AND_NEXT_STEPS.md](docs/AUDIT_AND_NEXT_STEPS.md) for the source-grounded status of each module, the defects fixed in the current branch, and the rollout checklist based on the owner's requirements.
+
 ## Cloud Run deployment and website wiring
 
 See [docs/CLOUD_RUN_DEPLOYMENT.md](docs/CLOUD_RUN_DEPLOYMENT.md). The manual GitHub Actions workflow is named **Deploy GOJO ADK to Cloud Run** and is available after its PR is merged to `main`. It uses GitHub OIDC / Workload Identity Federation, requires no downloadable service-account key, and defaults to minimum instances 0, maximum 2, and Gemini disabled.
