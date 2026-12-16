@@ -1,0 +1,44 @@
+name: GOJO ADK container build
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-container.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-container.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the production container
+        run: docker build --tag gojo-adk:ci ./backend
+      - name: Start the container and verify its health endpoint
+        run: |
+          set -euo pipefail
+          docker run --detach --rm --name gojo-adk-ci --publish 8080:8080 gojo-adk:ci
+          cleanup() { docker stop gojo-adk-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/health > /tmp/gojo-health.json; then
+              break
+            fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json
+          with open("/tmp/gojo-health.json", encoding="utf-8") as handle:
+              health = json.load(handle)
+          assert health["status"] == "ok", health
+          assert health["departments"] == 6, health
+          assert health["agents"] == 30, health
+          assert health["publishing_enabled"] is False, health
+          print("GOJO ADK container health check passed.")
+          PY
