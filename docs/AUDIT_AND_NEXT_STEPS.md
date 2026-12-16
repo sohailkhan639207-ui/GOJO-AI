@@ -106,7 +106,38 @@ No Cloud Run deployment, billing change, Gemini call, OAuth consent, or social p
 
 A prior saved setup note contains a credential-like Google AI Studio value. It was not copied into this repository. Treat it as exposed: revoke it in the provider console and create a replacement only through the secure provider/account process. Never paste the replacement into chat, GitHub source, screenshots or browser-exposed settings. The audit did not print the value.
 
-## 8. Release checklist
+## 8. Published Lovable project and GitHub synchronization
+
+The connected Lovable project was inspected separately from GitHub:
+- Lovable project: `GOJO AI`, project ID `f87fd28e-b9c8-4f12-b82c-2a75d4eb83f8`.
+- Lovable reports `is_published=true`; its preview is `https://id-preview--f87fd28e-b9c8-4f12-b82c-2a75d4eb83f8.lovable.app`.
+- Lovable's latest source commit reported `b5a8d7d0f1747890fd1a4e7ec4a6219c4fd87f63`; GitHub did not find that SHA in `sohailkhan639207-ui/GOJO-AI`. The two source histories are therefore not verified as synchronized.
+- The Lovable source's current `src/lib/workspace.functions.ts` still writes a `demo_validation` run and explicitly says no AI/media/research/social provider was called. It does not call the separate ADK service.
+- Lovable reports `status=needs_attention` with `attentionReason=out_of_credits`. This is an editor/build blocker, not a runtime health check.
+
+**Impact:** PR #2 updates the GitHub source branch only. It does not automatically update this published Lovable project. Before release, choose one canonical source history, verify the Git integration direction, then publish a tested commit and confirm the deployed preview uses that exact commit. Do not overwrite either codebase based solely on its displayed project name.
+
+## 9. Secret-file handling
+
+The Lovable source-file listing includes a root `.env` path. Its contents were intentionally not opened or copied. At the time of inspection, the Lovable root `.gitignore` did not contain rules to exclude root `.env` files; its backend `.gitignore` did ignore backend environment files.
+
+The GitHub PR branch now adds root `.env` and `.env.*` ignore rules while retaining example files. This does not remove any already tracked file and does not retroactively change the separate Lovable project. The project owner should inspect the root environment file inside the secure editor, determine whether it contains credentials, remove any tracked secret file from source history, and rotate any credential that may have been committed or shared. Never display the value in chat or paste a replacement into source code.
+
+## 10. Prior experimental branches — do not bulk-merge
+
+The repository contains multiple branches that diverged from `main`:
+- `feature/three-channel-automation`: 14 commits ahead and 5 behind at audit time. It changed the overview, studio and server functions; its historical dashboard Actions failed on the same malformed URL-regex area. Do not merge wholesale.
+- `integration/full-audit-brahma-openultron`: 54 commits ahead and 5 behind. It contains a curated YouTube/Instagram prompt-reference loader and an integration/license/security audit. Its branch Actions history showed a backend test success, but that is not a complete frontend/container/release validation.
+- `integration/openultron-voice-brain-agent`: 55 commits ahead and 5 behind. It overlaps the same skill-loader work and includes extra OpenUltron/voice integration documentation. It has not been integrated into `main`.
+
+Useful findings from the prior integration audit:
+- OpenUltron is an Apache-2.0 sidecar candidate with upstream NOTICE obligations and a declared Python 3.11–3.13 range. Keep it isolated from GOJO's existing ADK dependency environment; review each non-destructive tool before adding a narrow authenticated adapter.
+- Brahma Echo is source-available under separate terms and is a Windows desktop companion, not an Android service. The prior code audit documented unauthenticated admin endpoints, non-TLS gateway traffic by default and plaintext local key storage. Keep it out of GOJO's public repository and disconnected unless those issues are independently remediated and license permissions are confirmed.
+- The old YouTube/Instagram skill files were catalogued as prompt-reference-only, not executable adapters. They do not connect social accounts, fetch verified analytics or publish content.
+
+The previous integration audit documents remain on their own branches for review. This PR does not import their source assets or merge their code. Adopt only individually reviewed, licensed and tested pieces into the canonical branch.
+
+## 11. Release checklist
 
 - [ ] Review and merge PR #2 after CI and human code review.
 - [ ] Configure Google Cloud and Secret Manager under an adult account holder.
