@@ -22,6 +22,18 @@ class DepartmentSupervisor(BaseAgent):
             yield event
 
 
+def build_user_prompt(request: RunRequest) -> str:
+    """Build a provenance-aware prompt; never imply evidence was supplied when it was not."""
+    evidence = request.evidence.strip()
+    if not evidence:
+        evidence = (
+            "[No source evidence was provided. Do not invent factual details, current events, "
+            "statistics, names, quotes, or performance claims. Produce a clearly marked draft "
+            "framework with placeholders or request sources. Mark every unverified claim.]"
+        )
+    return f"Brief:\n{request.brief}\n\nSupplied evidence:\n{evidence}"
+
+
 class GojoSupervisor(BaseAgent):
     """Supervisor graph: root -> selected department -> selected text agent.
 
@@ -70,7 +82,7 @@ async def run_text(settings: Settings, registry: tuple[DepartmentDefinition, ...
     outputs = []
     try:
         async for event in runner.run_async(user_id=owner_id, session_id=session.id,
-            new_message=types.Content(role="user", parts=[types.Part(text=f"Brief:\n{request.brief}\n\nSupplied evidence:\n{request.evidence}")])):
+            new_message=types.Content(role="user", parts=[types.Part(text=build_user_prompt(request))])):
             if event.is_final_response() and event.content:
                 outputs.extend(part.text for part in event.content.parts or [] if part.text)
         if not outputs:
