@@ -14,7 +14,7 @@ from gojo_adk.auth import AuthenticatedUser, require_user
 from gojo_adk.config import Settings
 from gojo_adk.main import create_app
 from gojo_adk.registry import load_registry
-from gojo_adk.orchestration import GojoSupervisor, DepartmentSupervisor, build_adk_app
+from gojo_adk.orchestration import GojoSupervisor, DepartmentSupervisor, build_adk_app, build_user_prompt
 from gojo_adk.publishing import check_publishing_gate
 
 OWNER = "00000000-0000-4000-8000-000000000001"
@@ -159,3 +159,19 @@ def test_adk_supervisor_dispatches_only_selected_department_and_agent():
         await runner.close()
         assert authors == ["script_writer"]
     asyncio.run(exercise())
+
+def test_agent_prompt_does_not_invent_evidence_when_none_is_supplied():
+    prompt = build_user_prompt(RunRequest(agent_slug="script-writer", brief="Draft a short-form script"))
+    assert "[No source evidence was provided." in prompt
+    assert "Do not invent factual details" in prompt
+    assert "placeholders" in prompt
+
+
+def test_agent_prompt_includes_supplied_source_evidence():
+    prompt = build_user_prompt(RunRequest(
+        agent_slug="script-writer",
+        brief="Draft a short-form script",
+        evidence="Source: official announcement dated 2026-12-01.",
+    ))
+    assert "official announcement dated 2026-12-01" in prompt
+    assert "[No source evidence was provided." not in prompt
