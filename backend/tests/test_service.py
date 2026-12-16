@@ -12,6 +12,7 @@ from google.genai import types
 from pydantic import SecretStr
 from gojo_adk.auth import AuthenticatedUser, require_user
 from gojo_adk.config import Settings
+from gojo_adk.contracts import RunRequest
 from gojo_adk.main import create_app
 from gojo_adk.registry import load_registry
 from gojo_adk.orchestration import GojoSupervisor, DepartmentSupervisor, build_adk_app, build_user_prompt
