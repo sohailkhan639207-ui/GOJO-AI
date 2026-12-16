@@ -1,6 +1,6 @@
-# GOJO AI — Python ADK foundation
+# GOJO AI — Python ADK service
 
-This is a **separate Python 3.11+ service**, not a replacement for the existing React/TypeScript dashboard, Android PWA or GOJO database. Lovable's website hosting does not run this Python process. No deployment, model call, OAuth connection or social posting is performed by adding these files. No ADHEERA services/data are used.
+This is a separate Python 3.11+ Google ADK service used by the existing React/TypeScript dashboard and Android PWA. It is not a replacement for the website or GOJO database. The service uses the current GOJO Supabase bearer token for private endpoints and does not require a Supabase service-role key.
 
 ## Local setup
 
@@ -14,35 +14,48 @@ cp .env.example .env
 uvicorn gojo_adk.main:app --host 127.0.0.1 --port 8090
 ```
 
-In another terminal, `curl http://127.0.0.1:8090/health`. API contracts are available at `/docs` and `/openapi.json`. Run `python -m pytest tests -q` from `backend/`.
+In another terminal, check `http://127.0.0.1:8090/health`. API contracts are at `/docs` and `/openapi.json`. Run `python -m pytest tests -q` from this directory.
 
-## Configuration and hosting
+## Container
 
-Use your separate Python host's secure environment/secret settings for credentials. Never paste secrets into chat, commit `.env`, put a private key in `VITE_*`, or send provider keys from the browser. For local development only, the ignored `.env` file is supported.
+Build and run locally from the repository root:
 
-- `GOJO_AUTH_URL`, `GOJO_AUTH_PUBLIC_KEY`: the existing GOJO Cloud auth endpoint/public key, supplied by the deployment environment. The service validates every private request with the existing auth service and uses the **caller's** bearer token for owner-scoped database reads. No service-role/admin key is required, and no database schema or existing records are changed.
-- `GOJO_ENABLE_LIVE_AI=false` by default. Setting a key alone does not enable calls.
-- `GOJO_MODEL`: an explicit supported Gemini model identifier; no default paid model is selected.
-- `GOOGLE_API_KEY`: official Gemini credential, stored only in your Python host's secure settings.
-- `GOJO_ALLOWED_ORIGINS`: comma-separated exact website origins. Default allows local development only; add the GOJO website origin when deploying. Do not use `*`.
+```sh
+docker build -t gojo-adk ./backend
+docker run --rm -p 8080:8080 gojo-adk
+```
+
+The container listens on Cloud Run's `PORT` (8080 by default), runs as a non-root user, and excludes local environment files and tests from the build context. The `backend-container.yml` workflow builds the image and checks `/health`.
+
+## Cloud Run and website connection
+
+See [Cloud Run deployment and API connection](../docs/CLOUD_RUN_DEPLOYMENT.md). A manual GitHub Actions workflow is provided at **Actions → Deploy GOJO ADK to Cloud Run** after the changes are merged to `main`.
+
+The website already has a server-side authenticated bridge in `src/lib/workspace.functions.ts`. Set `GOJO_ADK_SERVICE_URL` in the website host's server-side environment to the deployed Cloud Run base URL. Do not put it in a browser-exposed `VITE_*` setting. The bridge forwards the signed-in user's bearer token; the ADK service validates it independently.
+
+## Server configuration
+
+Use secure deployment environment/secret settings. Never paste secrets into chat, commit `.env`, put provider keys into browser code, or use a Supabase service-role key for this service.
+
+- `GOJO_AUTH_URL`: existing GOJO Supabase project URL.
+- `GOJO_AUTH_PUBLIC_KEY`: existing Supabase publishable/anon key, injected from Secret Manager.
+- `GOJO_ENABLE_LIVE_AI=false`: explicit opt-in switch; keep false until the Gemini setup is reviewed.
+- `GOJO_MODEL`: an explicitly selected supported Gemini model ID.
+- `GOOGLE_API_KEY`: Google AI Studio key, injected from Secret Manager only.
+- `GOJO_ALLOWED_ORIGINS`: exact website origin(s), comma-separated; do not use `*`.
 - `GOJO_REQUEST_TIMEOUT_SECONDS`: bounded 1–120 seconds, default 60.
 
-Deploy to a Python-capable HTTPS host only after choosing hosting and authorizing any costs. This milestone **does not connect the website to that host**; existing frontend demo actions remain explicitly labeled. A later authenticated web-side bridge can call this service with the user's bearer token. Do not expose provider keys to the PWA. No new paid add-ons have been enabled.
+The deploy workflow uses minimum instances = 0 and a maximum of 2 to avoid keeping idle instances warm by default. That is request-available autoscaling, not an always-warm 24-hour process. A non-zero minimum can incur ongoing cost and should only be selected by an adult account holder after reviewing billing.
 
-## API and honest states
+## API and truthful capability states
 
-- `GET /health`: process/registry health, six departments and 30 agents. Does not contact external providers. `configured_not_verified` means settings exist, **not** that a live integration was verified.
-- `GET /v1/registry`: exact static names, purposes, inputs/outputs and capability flags copied from the existing GOJO registry. GitHub Agent remains separate and is not added to the 30.
-- `POST /v1/run`: existing GOJO bearer required. Body: `{"agent_slug":"script-writer","brief":"...","evidence":"..."}`. Disabled/missing settings return `configuration_required`, never fake text or success. Only supported supplied-evidence text drafting nodes can execute after explicit enablement; unsupported media, market, social and human workflow nodes return `adapter_not_implemented`.
-- `POST /v1/publishing/check`: existing GOJO bearer required; accepts only `video_project_id` and `social_account_id` UUIDs, never client-provided approval booleans. Reads current owner-scoped approval/account records. Pending/rejected/changes-requested, missing decision timestamps, wrong content/owner, or disconnected accounts fail closed. Even an eligible result says `adapter_not_implemented` and `executed:false`.
+- `GET /health`: process and registry health for six departments and 30 agents. It does not contact external providers.
+- `GET /v1/registry`: static registry definitions and capability flags.
+- `POST /v1/run`: requires a valid GOJO bearer token. Only agents marked `text_supported` can create supplied-evidence text drafts after explicit Gemini enablement. Disabled or missing configuration returns `configuration_required`; unsupported agents return `adapter_not_implemented`.
+- `POST /v1/publishing/check`: requires a valid GOJO bearer token and reads current owner-scoped approval/account records. It never accepts client-supplied approval booleans and never publishes.
 
-## Supervisor graph and safety boundary
+The ADK graph dispatches deterministically from the root supervisor to a department and selected allowlisted text agent. Model nodes have no external tools and cannot approve, schedule, or publish. Sessions are transient and isolated per request; concurrency is limited per process.
 
-Uses Google ADK 2.16.0 `App`, `Runner`, `BaseAgent` and `LlmAgent`, with custom root and department supervisors. No SequentialAgent/ParallelAgent. Dispatch is deterministic: root -> requested department -> allowlisted agent. Six departments and five definitions per department are preserved. Only the supported text subset is instantiated as runnable LLM nodes; the remaining registry entries are explicitly unimplemented external/human capabilities.
+## Not implemented yet
 
-Models have **no tools** and cannot choose external actions, approve content, schedule jobs or publish. Text is a draft, not verified research, generated video or platform metrics. The service never auto-advances the whole production pipeline. Human decisions remain in the existing GOJO approval UI/audit trail. There is no platform publishing endpoint or adapter in this service. The existing database publishing gate remains unchanged.
-
-Sessions are transient and isolated per authenticated request; concurrency is capped at two per process and requests time out. Durable ADK session/run history, deployment-wide quotas/rate limiting, a frontend connection, live provider verification and official media/social/OAuth/analytics adapters remain later work. Do not treat this foundation as a deployed production orchestration system. Before enabling live calls, configure provider quotas/cost limits and service-side deployment limits.
-## Foundation checks
-
-The initial backend regression suite lives in `tests/test_foundation.py`. It verifies the six-department/30-agent registry, truthful health flags, unauthenticated access rejection for private endpoints, and the explicit live-AI opt-in guard. Run it with `python -m pytest tests -q` from this directory. These checks do not make a provider call and do not verify a live Gemini key or deployment.
+Live research search, media/video/avatar generation, speech, official YouTube/Instagram OAuth and publishing adapters, live analytics, durable ADK run history, deployment-wide rate limits, alerting, and end-to-end production verification are not implemented by this service. Do not label them live or simulated-success features. Human review remains mandatory and the publishing gate fails closed.
