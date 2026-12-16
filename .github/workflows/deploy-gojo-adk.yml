@@ -1,0 +1,136 @@
+name: Deploy GOJO ADK to Cloud Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: Google Cloud project ID
+        required: true
+        type: string
+      region:
+        description: Cloud Run region
+        required: true
+        default: asia-south1
+        type: string
+      service_name:
+        description: Cloud Run service name
+        required: true
+        default: gojo-adk
+        type: string
+      gojo_auth_url:
+        description: Existing GOJO Supabase project URL
+        required: true
+        type: string
+      website_origin:
+        description: Exact HTTPS origin of the deployed GOJO website
+        required: true
+        type: string
+      runtime_service_account:
+        description: Cloud Run runtime service account email
+        required: true
+        type: string
+      auth_public_key_secret:
+        description: Secret Manager secret name containing the Supabase publishable key
+        required: true
+        type: string
+      enable_live_ai:
+        description: Enable real Gemini text drafting (requires a Gemini secret and model)
+        required: true
+        default: false
+        type: boolean
+      gojo_model:
+        description: Supported Gemini model ID (required only when live AI is enabled)
+        required: false
+        type: string
+      google_api_key_secret:
+        description: Optional Secret Manager secret name containing GOOGLE_API_KEY
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate deployment inputs
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          AUTH_URL: ${{ inputs.gojo_auth_url }}
+          WEBSITE_ORIGIN: ${{ inputs.website_origin }}
+          RUNTIME_SERVICE_ACCOUNT: ${{ inputs.runtime_service_account }}
+          AUTH_PUBLIC_KEY_SECRET: ${{ inputs.auth_public_key_secret }}
+          ENABLE_LIVE_AI: ${{ inputs.enable_live_ai }}
+          GOJO_MODEL: ${{ inputs.gojo_model }}
+          GOOGLE_API_KEY_SECRET: ${{ inputs.google_api_key_secret }}
+        run: |
+          set -euo pipefail
+          [[ "$PROJECT_ID" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]] || { echo "Invalid project ID."; exit 1; }
+          [[ "$AUTH_URL" == https://* ]] || { echo "GOJO_AUTH_URL must use HTTPS."; exit 1; }
+          [[ "$WEBSITE_ORIGIN" == https://* && "$WEBSITE_ORIGIN" != */ ]] || { echo "website_origin must be an exact HTTPS origin without a trailing slash."; exit 1; }
+          [[ "$RUNTIME_SERVICE_ACCOUNT" == *@*.iam.gserviceaccount.com ]] || { echo "Enter the runtime service account email."; exit 1; }
+          [[ -n "$AUTH_PUBLIC_KEY_SECRET" ]] || { echo "The Supabase publishable-key secret name is required."; exit 1; }
+          if [[ "$ENABLE_LIVE_AI" == "true" ]]; then
+            [[ -n "$GOJO_MODEL" && -n "$GOOGLE_API_KEY_SECRET" ]] || { echo "Live AI requires both a model ID and a Secret Manager key name."; exit 1; }
+          fi
+
+      - id: auth
+        name: Authenticate to Google Cloud using GitHub OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and deploy the GOJO ADK service
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          REGION: ${{ inputs.region }}
+          SERVICE_NAME: ${{ inputs.service_name }}
+          AUTH_URL: ${{ inputs.gojo_auth_url }}
+          WEBSITE_ORIGIN: ${{ inputs.website_origin }}
+          RUNTIME_SERVICE_ACCOUNT: ${{ inputs.runtime_service_account }}
+          AUTH_PUBLIC_KEY_SECRET: ${{ inputs.auth_public_key_secret }}
+          ENABLE_LIVE_AI: ${{ inputs.enable_live_ai }}
+          GOJO_MODEL: ${{ inputs.gojo_model }}
+          GOOGLE_API_KEY_SECRET: ${{ inputs.google_api_key_secret }}
+        run: |
+          set -euo pipefail
+          ENV_VARS="GOJO_AUTH_URL=$AUTH_URL,GOJO_ALLOWED_ORIGINS=$WEBSITE_ORIGIN,GOJO_ENABLE_LIVE_AI=$ENABLE_LIVE_AI,GOJO_REQUEST_TIMEOUT_SECONDS=60"
+          SECRETS="GOJO_AUTH_PUBLIC_KEY=$AUTH_PUBLIC_KEY_SECRET:latest"
+          if [[ "$ENABLE_LIVE_AI" == "true" ]]; then
+            ENV_VARS="$ENV_VARS,GOJO_MODEL=$GOJO_MODEL"
+            SECRETS="$SECRETS,GOOGLE_API_KEY=$GOOGLE_API_KEY_SECRET:latest"
+          fi
+
+          gcloud run deploy "$SERVICE_NAME" \
+            --source ./backend \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --platform managed \
+            --allow-unauthenticated \
+            --service-account "$RUNTIME_SERVICE_ACCOUNT" \
+            --min 0 \
+            --max 2 \
+            --cpu 1 \
+            --memory 1Gi \
+            --concurrency 2 \
+            --timeout 120s \
+            --set-env-vars "$ENV_VARS" \
+            --set-secrets "$SECRETS" \
+            --quiet
+
+          SERVICE_URL="$(gcloud run services describe "$SERVICE_NAME" --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')"
+          if [[ -z "$SERVICE_URL" ]]; then
+            echo "Deployment command completed but no service URL was returned."
+            exit 1
+          fi
+          echo "GOJO ADK deployed: $SERVICE_URL"
+          echo "Set this server-side website variable: GOJO_ADK_SERVICE_URL=$SERVICE_URL"
