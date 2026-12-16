@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PIPELINE_STAGES, stageIndex } from "@/lib/workflow";
+import { normalizeAdkServiceUrl } from "@/lib/adk-url";
 
 const idSchema = z.string().uuid();
 const providerSchema = z.enum(["gemini", "openrouter", "openai", "youtube", "instagram", "facebook", "tiktok", "linkedin", "x"]);
@@ -93,7 +94,7 @@ export const runAgentTest = createServerFn({ method: "POST" })
     if (error || !agent) throw new Error("Agent not found.");
     if (!agent.enabled) throw new Error("Enable this agent before running it.");
 
-    const serviceUrl = process.env["GOJO_ADK_SERVICE_URL"]?.replace(/\/+$/, "");
+    const serviceUrl = normalizeAdkServiceUrl(process.env["GOJO_ADK_SERVICE_URL"]);
     if (!serviceUrl) {
       return {
         run: null,
