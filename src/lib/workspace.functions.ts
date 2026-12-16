@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PIPELINE_STAGES, stageIndex } from "@/lib/workflow";
+import { normalizeAdkServiceUrl } from "@/lib/adk-url";
 
 const idSchema = z.string().uuid();
 const providerSchema = z.enum(["gemini", "openrouter", "openai", "youtube", "instagram", "facebook", "tiktok", "linkedin", "x"]);
@@ -83,7 +84,7 @@ export const getWorkspaceSnapshot = createServerFn({ method: "GET" })
 
 export const runAgentTest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ agentId: idSchema, input: z.string().trim().min(3).max(2000) }))
+  .inputValidator(z.object({ agentId: idSchema, input: z.string().trim().min(3).max(2000), evidence: z.string().trim().max(8000).optional().default("") }))
   .handler(async ({ data, context }) => {
     const { data: agent, error } = await context.supabase
       .from("agents")
@@ -93,7 +94,7 @@ export const runAgentTest = createServerFn({ method: "POST" })
     if (error || !agent) throw new Error("Agent not found.");
     if (!agent.enabled) throw new Error("Enable this agent before running it.");
 
-    const serviceUrl = process.env["GOJO_ADK_SERVICE_URL"]?.replace(/\\/+$/, "");
+    const serviceUrl = normalizeAdkServiceUrl(process.env["GOJO_ADK_SERVICE_URL"]);
     if (!serviceUrl) {
       return {
         run: null,
@@ -114,7 +115,7 @@ export const runAgentTest = createServerFn({ method: "POST" })
       response = await fetch(`${serviceUrl}/v1/run`, {
         method: "POST",
         headers: { Authorization: authorization, "Content-Type": "application/json" },
-        body: JSON.stringify({ agent_slug: agent.slug, brief: data.input, evidence: "" }),
+        body: JSON.stringify({ agent_slug: agent.slug, brief: data.input, evidence: data.evidence }),
         signal: AbortSignal.timeout(70000),
       });
     } catch {
@@ -141,7 +142,7 @@ export const runAgentTest = createServerFn({ method: "POST" })
       agent_id: agent.id,
       mode: "live",
       status: "completed",
-      input: { text: data.input },
+      input: { text: data.input, evidence: data.evidence },
       output: { kind: "adk_text_draft", text: result.output, externalProviderCalled: result.external_provider_called === true },
       started_at: startedAt,
       completed_at: completedAt,
