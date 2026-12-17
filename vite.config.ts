@@ -25,15 +25,6 @@ export default defineConfig({
           runtimeCaching: [
             {
               urlPattern: ({ request, url }) =>
-                request.mode === "navigate" &&
-                url.origin === new URL(request.url).origin &&
-                !url.pathname.startsWith("/~oauth") &&
-                !url.pathname.startsWith("/api"),
-              handler: "NetworkFirst",
-              options: {},
-            },
-            {
-              urlPattern: ({ request, url }) =>
                 url.origin === new URL(request.url).origin &&
                 request.destination !== "document" &&
                 /\/(assets|icons)\//.test(url.pathname),
