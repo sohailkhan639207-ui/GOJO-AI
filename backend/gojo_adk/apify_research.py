@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -39,14 +40,10 @@ def actor_for_task(settings: Settings, task: str) -> str:
     return str(getattr(settings, field)).strip()
 
 
-async def run_apify_research(
-    settings: Settings,
-    task: str,
-    query: str,
-    actor_input: dict[str, Any],
-) -> dict[str, Any]:
+async def run_apify_research(settings: Settings, task: str, query: str,
+                             actor_input: dict[str, Any]) -> dict[str, Any]:
     """Run only a server-configured Actor with strict per-run spend and output limits."""
-    if not settings.apify_enabled or not settings.apify_token.get_secret_value():
+    if not settings.apify_ready:
         raise RuntimeError("Apify is not enabled or configured")
     actor_id = actor_for_task(settings, task)
     if not actor_id:
@@ -63,8 +60,8 @@ async def run_apify_research(
             run_input=payload,
             max_items=settings.apify_max_items,
             max_total_charge_usd=Decimal(str(settings.apify_max_total_charge_usd)),
-            run_timeout=__import__("datetime").timedelta(seconds=settings.apify_run_timeout_seconds),
-            wait_duration=__import__("datetime").timedelta(seconds=settings.apify_run_timeout_seconds),
+            run_timeout=timedelta(seconds=settings.apify_run_timeout_seconds),
+            wait_duration=timedelta(seconds=settings.apify_run_timeout_seconds),
             restart_on_error=False,
             logger=None,
         )
