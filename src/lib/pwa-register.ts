@@ -21,13 +21,18 @@ function shouldRefuseRegistration(): boolean {
 async function unregisterGojoWorker(): Promise<void> {
   if (!("serviceWorker" in navigator)) return;
   const registrations = await navigator.serviceWorker.getRegistrations();
-  await Promise.all(registrations.filter((registration) => registration.active?.scriptURL.endsWith("/sw.js") || registration.installing?.scriptURL.endsWith("/sw.js") || registration.waiting?.scriptURL.endsWith("/sw.js")).map((registration) => registration.unregister()));
+  await Promise.all(registrations
+    .filter((registration) =>
+      registration.active?.scriptURL.endsWith("/sw.js") ||
+      registration.installing?.scriptURL.endsWith("/sw.js") ||
+      registration.waiting?.scriptURL.endsWith("/sw.js"))
+    .map((registration) => registration.unregister()));
 }
 
 export async function clearGojoNavigationCache(): Promise<void> {
   if (!("caches" in window) || !("serviceWorker" in navigator)) return;
-  const registration = await navigator.serviceWorker.getRegistration("/");
-  if (registration) await caches.delete(`workbox-runtime-${registration.scope}`);
+  const names = await caches.keys();
+  await Promise.all(names.filter((name) => name.startsWith("workbox-runtime-")).map((name) => caches.delete(name)));
 }
 
 export function registerGojoPWA(): void {
@@ -37,17 +42,9 @@ export function registerGojoPWA(): void {
   }
   const updateSW = registerSW({
     immediate: true,
-    onRegisteredSW(_swUrl, registration) {
-      if (!registration || !("caches" in window)) return;
-      const cacheName = `workbox-runtime-${registration.scope}`;
-      void caches.open(cacheName).then(async (cache) => {
-        const currentPath = window.location.pathname;
-        const paths = new Set(["/", "/offline"]);
-        if (!currentPath.startsWith("/auth") && currentPath !== "/reset-password" && !currentPath.startsWith("/api")) paths.add(currentPath);
-        await Promise.allSettled([...paths].map(async (path) => {
-          if (!(await cache.match(path))) await cache.add(path);
-        }));
-      }).catch(() => undefined);
+    onRegisteredSW() {
+      // Never cache authenticated navigation responses or user-specific pages.
+      void clearGojoNavigationCache();
     },
   });
   void updateSW;
