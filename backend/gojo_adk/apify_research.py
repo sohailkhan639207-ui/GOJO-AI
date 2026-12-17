@@ -78,4 +78,4 @@ async def run_apify_research(settings: Settings, task: str, query: str,
             "spend_limit_usd": str(settings.apify_max_total_charge_usd),
         }
     finally:
-        await client.close()
+        await client.http_client.aclose()
