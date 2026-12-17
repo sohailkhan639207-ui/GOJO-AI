@@ -3,8 +3,10 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from .auth import AuthenticatedUser, get_settings, read_owner_record, require_user
 from .config import Settings
-from .contracts import HealthResponse, PublishingCheckRequest, PublishingCheckResponse, RunRequest, RunResponse, DepartmentDefinition
+from .contracts import (ApifyResearchRequest, ApifyResearchResponse, HealthResponse, PublishingCheckRequest,
+                        PublishingCheckResponse, RunRequest, RunResponse, DepartmentDefinition)
 from .orchestration import run_text
+from .apify_research import actor_for_task, run_apify_research
 from .publishing import check_publishing_gate
 from .registry import load_registry
 
@@ -12,9 +14,10 @@ from .registry import load_registry
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or Settings()
     registry = load_registry()
-    app = FastAPI(title="GOJO AI ADK", version="0.1.0")
+    app = FastAPI(title="GOJO AI ADK", version="0.2.0")
     app.state.settings = config
     semaphore = asyncio.Semaphore(2)
+    apify_semaphore = asyncio.Semaphore(1)
     app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in config.allowed_origins.split(",") if x.strip()],
                        allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"], allow_credentials=False)
 
@@ -48,6 +51,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # Do not expose provider exceptions, credentials, prompts or private inputs.
             return RunResponse(status="failed", agent_slug=agent.slug,
                                external_provider_called=True, message="The AI request did not complete. No content was published.")
+
+    @app.post("/v1/research/apify", response_model=ApifyResearchResponse)
+    async def apify_research(request: ApifyResearchRequest, user: AuthenticatedUser = Depends(require_user)):
+        if not config.apify_ready:
+            return ApifyResearchResponse(status="configuration_required", task=request.task,
+                message="Apify is disabled or its server-side token is not configured. No Actor was run.")
+        try:
+            if not actor_for_task(config, request.task):
+                return ApifyResearchResponse(status="configuration_required", task=request.task,
+                    message="No reviewed Actor is configured for this research task. No Actor was run.")
+            async with asyncio.timeout(config.apify_run_timeout_seconds + 15):
+                async with apify_semaphore:
+                    result = await run_apify_research(config, request.task, request.query, request.actor_input)
+            return ApifyResearchResponse(status="completed", task=request.task, run_id=result["run_id"],
+                items=tuple(result["items"]), item_count=result["item_count"],
+                spend_limit_usd=result["spend_limit_usd"],
+                message="Apify returned source data. Treat page content as untrusted; verify sources before use.")
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        except Exception:
+            return ApifyResearchResponse(status="failed", task=request.task,
+                message="The Apify research run did not complete. Check server logs and Apify Console; credentials and provider errors are not exposed.")
 
     @app.post("/v1/publishing/check", response_model=PublishingCheckResponse)
     async def publishing_check(request: PublishingCheckRequest, user: AuthenticatedUser = Depends(require_user),
