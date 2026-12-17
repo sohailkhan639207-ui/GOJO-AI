@@ -12,7 +12,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName "1.0.0"
-        buildConfigField "String", "GOJO_WEB_URL", "\"\u0024{safeGojoUrl}\""
+                buildConfigField "String", "GOJO_WEB_URL", '"' + safeGojoUrl + '"'
     }
     buildFeatures { buildConfig true }
     compileOptions {
