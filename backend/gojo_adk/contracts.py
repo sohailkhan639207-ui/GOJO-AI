@@ -59,3 +59,18 @@ class PublishingCheckResponse(Contract):
     executed: Literal[False] = False
     status: Literal["blocked", "adapter_not_implemented"]
     reason: str
+
+class ApifyResearchRequest(Contract):
+    task: Literal["web_research", "competitor_research", "product_research", "content_research"]
+    query: str = Field(min_length=2, max_length=500)
+    actor_input: dict = Field(default_factory=dict)
+
+
+class ApifyResearchResponse(Contract):
+    status: Literal["completed", "configuration_required", "failed"]
+    task: str
+    run_id: str | None = None
+    items: tuple[dict, ...] = ()
+    item_count: int = 0
+    spend_limit_usd: str | None = None
+    message: str
