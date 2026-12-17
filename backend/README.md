@@ -59,3 +59,19 @@ The ADK graph dispatches deterministically from the root supervisor to a departm
 ## Not implemented yet
 
 Live research search, media/video/avatar generation, speech, official YouTube/Instagram OAuth and publishing adapters, live analytics, durable ADK run history, deployment-wide rate limits, alerting, and end-to-end production verification are not implemented by this service. Do not label them live or simulated-success features. Human review remains mandatory and the publishing gate fails closed.
+
+
+## Curated external skill pack
+
+GOJO loads reviewed, locally authored Markdown guidance for supported text agents from `gojo_adk/skills/`. The pack maps ideas from these upstream projects to GOJO's existing six-department, 30-agent registry:
+
+- [OpenMontage](https://github.com/calesthio/OpenMontage) — staged video planning and review.
+- [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) — bounded long-task planning and verification.
+- [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) — evidence quality and reproducibility.
+- [Agency Agents](https://github.com/msitarzewski/agency-agents) — specialist scope, deliverables, and handoffs.
+- [Claude-Mem](https://github.com/thedotmack/claude-mem) — session-note structure only; GOJO sessions remain transient.
+- [YouTube Automation Agent](https://github.com/darkzOGx/youtube-automation-agent) — review-first video package planning.
+- [Trail-Code](https://github.com/trailhq/Trail-Code) — codebase context and decision notes.
+- [Codebase Memory MCP](https://github.com/DeusData/codebase-memory-mcp) — architecture/dependency mapping checklist.
+
+These are **skill instructions, not eight installed runtime engines**. The GOJO ADK service loads the matching Markdown guidance into relevant text-agent instructions. It does not clone or execute upstream repositories, start MCP servers, run Prime Agent, enable durable memory, render video, connect social accounts, or publish content. External tools and side effects remain disabled; human review is required. The local guides are independently written summaries/checklists, with upstream project links and license notes in `skills/manifest.json`. Review each upstream license before redistributing or commercializing any upstream code or content.
