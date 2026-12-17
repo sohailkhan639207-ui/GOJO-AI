@@ -76,3 +76,50 @@ def test_client_cannot_supply_actor_id_or_extra_fields():
         "/v1/research/apify",
         json={"task": "web_research", "query": "public topic", "actor_id": "attacker/actor"})
     assert response.status_code == 422
+
+
+def test_actor_execution_passes_server_caps_and_returns_dataset_items(monkeypatch):
+    from types import SimpleNamespace
+    from gojo_adk.apify_research import run_apify_research
+
+    captured = {}
+
+    class FakeDataset:
+        async def list_items(self, limit):
+            captured["limit"] = limit
+            return SimpleNamespace(items=[{"title": "Public source", "url": "https://example.com"}])
+
+    class FakeActor:
+        async def call(self, **kwargs):
+            captured.update(kwargs)
+            return SimpleNamespace(id="run-123", default_dataset_id="dataset-123", status="SUCCEEDED")
+
+    class FakeClient:
+        def __init__(self, token, **kwargs):
+            captured["token"] = token
+        def actor(self, actor_id):
+            captured["actor_id"] = actor_id
+            return FakeActor()
+        def dataset(self, dataset_id):
+            captured["dataset_id"] = dataset_id
+            return FakeDataset()
+        async def close(self):
+            captured["closed"] = True
+
+    monkeypatch.setattr("gojo_adk.apify_research.ApifyClientAsync", FakeClient)
+    settings = Settings(_env_file=None, APIFY_ENABLED=True, APIFY_TOKEN="server-secret",
+        APIFY_WEB_RESEARCH_ACTOR="reviewed/web-actor",
+        APIFY_MAX_TOTAL_CHARGE_USD="0.05", APIFY_MAX_ITEMS=12,
+        APIFY_RUN_TIMEOUT_SECONDS=30)
+
+    import asyncio
+    result = asyncio.run(run_apify_research(settings, "web_research", "public topic", {"maxPages": 1}))
+
+    assert result["run_id"] == "run-123"
+    assert result["items"][0]["title"] == "Public source"
+    assert captured["actor_id"] == "reviewed/web-actor"
+    assert captured["max_total_charge_usd"] == Decimal("0.05")
+    assert captured["max_items"] == 12
+    assert captured["limit"] == 12
+    assert captured["closed"] is True
+    assert "server-secret" not in str(result)
