@@ -94,17 +94,20 @@ def test_actor_execution_passes_server_caps_and_returns_dataset_items(monkeypatc
             captured.update(kwargs)
             return SimpleNamespace(id="run-123", default_dataset_id="dataset-123", status="SUCCEEDED")
 
+    class FakeHttpClient:
+        async def aclose(self):
+            captured["closed"] = True
+
     class FakeClient:
         def __init__(self, token, **kwargs):
             captured["token"] = token
+            self.http_client = FakeHttpClient()
         def actor(self, actor_id):
             captured["actor_id"] = actor_id
             return FakeActor()
         def dataset(self, dataset_id):
             captured["dataset_id"] = dataset_id
             return FakeDataset()
-        async def close(self):
-            captured["closed"] = True
 
     monkeypatch.setattr("gojo_adk.apify_research.ApifyClientAsync", FakeClient)
     settings = Settings(_env_file=None, APIFY_ENABLED=True, APIFY_TOKEN="server-secret",
