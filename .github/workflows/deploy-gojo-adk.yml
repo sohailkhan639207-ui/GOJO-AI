@@ -46,6 +46,41 @@ on:
         description: Optional Secret Manager secret name containing GOOGLE_API_KEY
         required: false
         type: string
+      enable_apify:
+        description: Enable Apify research (requires reviewed Actors and Secret Manager token)
+        required: true
+        default: false
+        type: boolean
+      apify_token_secret:
+        description: Secret Manager secret name containing APIFY_TOKEN
+        required: false
+        type: string
+      apify_web_research_actor:
+        description: Reviewed Actor ID for web research
+        required: false
+        type: string
+      apify_competitor_actor:
+        description: Reviewed Actor ID for competitor research
+        required: false
+        type: string
+      apify_product_actor:
+        description: Reviewed Actor ID for product research
+        required: false
+        type: string
+      apify_content_actor:
+        description: Reviewed Actor ID for content research
+        required: false
+        type: string
+      apify_max_total_charge_usd:
+        description: Maximum USD per Actor run (0.01 to 1.00)
+        required: true
+        default: "0.05"
+        type: string
+      apify_max_items:
+        description: Maximum dataset items returned per run (1 to 25)
+        required: true
+        default: "20"
+        type: string
 
 permissions:
   contents: read
@@ -68,6 +103,14 @@ jobs:
           ENABLE_LIVE_AI: ${{ inputs.enable_live_ai }}
           GOJO_MODEL: ${{ inputs.gojo_model }}
           GOOGLE_API_KEY_SECRET: ${{ inputs.google_api_key_secret }}
+          ENABLE_APIFY: ${{ inputs.enable_apify }}
+          APIFY_TOKEN_SECRET: ${{ inputs.apify_token_secret }}
+          APIFY_WEB_RESEARCH_ACTOR: ${{ inputs.apify_web_research_actor }}
+          APIFY_COMPETITOR_ACTOR: ${{ inputs.apify_competitor_actor }}
+          APIFY_PRODUCT_ACTOR: ${{ inputs.apify_product_actor }}
+          APIFY_CONTENT_ACTOR: ${{ inputs.apify_content_actor }}
+          APIFY_MAX_TOTAL_CHARGE_USD: ${{ inputs.apify_max_total_charge_usd }}
+          APIFY_MAX_ITEMS: ${{ inputs.apify_max_items }}
         run: |
           set -euo pipefail
           [[ "$PROJECT_ID" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]] || { echo "Invalid project ID."; exit 1; }
@@ -77,6 +120,11 @@ jobs:
           [[ -n "$AUTH_PUBLIC_KEY_SECRET" ]] || { echo "The Supabase publishable-key secret name is required."; exit 1; }
           if [[ "$ENABLE_LIVE_AI" == "true" ]]; then
             [[ -n "$GOJO_MODEL" && -n "$GOOGLE_API_KEY_SECRET" ]] || { echo "Live AI requires both a model ID and a Secret Manager key name."; exit 1; }
+          fi
+          if [[ "$ENABLE_APIFY" == "true" ]]; then
+            [[ -n "$APIFY_TOKEN_SECRET" && -n "$APIFY_WEB_RESEARCH_ACTOR" && -n "$APIFY_COMPETITOR_ACTOR" && -n "$APIFY_PRODUCT_ACTOR" && -n "$APIFY_CONTENT_ACTOR" ]] || { echo "Apify requires a Secret Manager token and all four reviewed Actor IDs."; exit 1; }
+            [[ "$APIFY_MAX_TOTAL_CHARGE_USD" =~ ^(0\.[0-9]{1,2}|1\.00)$ ]] || { echo "Per-run Apify cap must be between 0.01 and 1.00 USD."; exit 1; }
+            [[ "$APIFY_MAX_ITEMS" =~ ^([1-9]|1[0-9]|2[0-5])$ ]] || { echo "Apify max items must be between 1 and 25."; exit 1; }
           fi
 
       - id: auth
@@ -101,13 +149,25 @@ jobs:
           ENABLE_LIVE_AI: ${{ inputs.enable_live_ai }}
           GOJO_MODEL: ${{ inputs.gojo_model }}
           GOOGLE_API_KEY_SECRET: ${{ inputs.google_api_key_secret }}
+          ENABLE_APIFY: ${{ inputs.enable_apify }}
+          APIFY_TOKEN_SECRET: ${{ inputs.apify_token_secret }}
+          APIFY_WEB_RESEARCH_ACTOR: ${{ inputs.apify_web_research_actor }}
+          APIFY_COMPETITOR_ACTOR: ${{ inputs.apify_competitor_actor }}
+          APIFY_PRODUCT_ACTOR: ${{ inputs.apify_product_actor }}
+          APIFY_CONTENT_ACTOR: ${{ inputs.apify_content_actor }}
+          APIFY_MAX_TOTAL_CHARGE_USD: ${{ inputs.apify_max_total_charge_usd }}
+          APIFY_MAX_ITEMS: ${{ inputs.apify_max_items }}
         run: |
           set -euo pipefail
-          ENV_VARS="GOJO_AUTH_URL=$AUTH_URL,GOJO_ALLOWED_ORIGINS=$WEBSITE_ORIGIN,GOJO_ENABLE_LIVE_AI=$ENABLE_LIVE_AI,GOJO_REQUEST_TIMEOUT_SECONDS=60"
+          ENV_VARS="GOJO_AUTH_URL=$AUTH_URL,GOJO_ALLOWED_ORIGINS=$WEBSITE_ORIGIN,GOJO_ENABLE_LIVE_AI=$ENABLE_LIVE_AI,GOJO_REQUEST_TIMEOUT_SECONDS=60,APIFY_ENABLED=$ENABLE_APIFY"
           SECRETS="GOJO_AUTH_PUBLIC_KEY=$AUTH_PUBLIC_KEY_SECRET:latest"
           if [[ "$ENABLE_LIVE_AI" == "true" ]]; then
             ENV_VARS="$ENV_VARS,GOJO_MODEL=$GOJO_MODEL"
             SECRETS="$SECRETS,GOOGLE_API_KEY=$GOOGLE_API_KEY_SECRET:latest"
+          fi
+          if [[ "$ENABLE_APIFY" == "true" ]]; then
+            ENV_VARS="$ENV_VARS,APIFY_WEB_RESEARCH_ACTOR=$APIFY_WEB_RESEARCH_ACTOR,APIFY_COMPETITOR_ACTOR=$APIFY_COMPETITOR_ACTOR,APIFY_PRODUCT_ACTOR=$APIFY_PRODUCT_ACTOR,APIFY_CONTENT_ACTOR=$APIFY_CONTENT_ACTOR,APIFY_MAX_TOTAL_CHARGE_USD=$APIFY_MAX_TOTAL_CHARGE_USD,APIFY_MAX_ITEMS=$APIFY_MAX_ITEMS,APIFY_RUN_TIMEOUT_SECONDS=90"
+            SECRETS="$SECRETS,APIFY_TOKEN=$APIFY_TOKEN_SECRET:latest"
           fi
 
           gcloud run deploy "$SERVICE_NAME" \

@@ -59,3 +59,24 @@ The ADK graph dispatches deterministically from the root supervisor to a departm
 ## Not implemented yet
 
 Live research search, media/video/avatar generation, speech, official YouTube/Instagram OAuth and publishing adapters, live analytics, durable ADK run history, deployment-wide rate limits, alerting, and end-to-end production verification are not implemented by this service. Do not label them live or simulated-success features. Human review remains mandatory and the publishing gate fails closed.
+
+## Apify research adapter
+
+The authenticated endpoint `POST /v1/research/apify` supports four research task groups:
+`web_research`, `competitor_research`, `product_research`, and `content_research`.
+It runs only the server-configured Actor for the selected task; callers cannot submit an Actor ID.
+Actor input is limited to 8 KB and rejects credential/session fields. One in-process semaphore
+limits concurrent Actor calls to one per Cloud Run instance. Returned page data is untrusted
+source material and requires verification; this adapter does not publish anything.
+
+Keep `APIFY_ENABLED=false` until an adult account holder reviews the Actors, billing and data
+source terms. Configure `APIFY_TOKEN` as a Cloud Run Secret Manager secret, plus the four
+reviewed Actor ID variables. Each run uses `APIFY_MAX_TOTAL_CHARGE_USD` (default USD 0.05,
+configurable up to USD 1.00), `APIFY_MAX_ITEMS` (default 20, maximum 25), and a bounded
+run timeout. Apify warns that a final charge can slightly exceed a per-run cap while the Actor
+is being stopped. This is not a monthly account-wide budget: set account-level spending controls
+and alerts in Apify Console and review usage there. Cloud Run instances do not share an in-memory
+quota.
+
+The adapter provides research data only, not media generation, platform OAuth, analytics ingestion
+or publishing. Those remain separate integrations; human review remains mandatory.
