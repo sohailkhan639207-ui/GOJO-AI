@@ -18,6 +18,12 @@ def test_science_agent_receives_evidence_workflow():
     assert "Never invent citations" in text
 
 
+def test_voice_workflow_is_available_to_existing_agents():
+    text = load_skill_instructions("style-learner")
+    assert "OpenUltron-inspired local-first voice assistant workflow" in text
+    assert "Do not continuously record" in text
+
+
 def test_unmapped_agent_receives_no_external_skill():
     assert load_skill_instructions("not-a-real-agent") == ""
 
@@ -40,4 +46,4 @@ def test_skill_pack_is_instruction_only_and_does_not_claim_integrations():
     root = Path(__file__).parents[1] / "gojo_adk" / "skills"
     manifest = (root / "manifest.json").read_text(encoding="utf-8")
     assert '"mode": "reviewed_markdown_guidance_only"' in manifest
-    assert len(list(root.glob("*.md"))) == 8
+    assert len(list(root.glob("*.md"))) == 9

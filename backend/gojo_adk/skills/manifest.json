@@ -2,13 +2,113 @@
   "version": 1,
   "mode": "reviewed_markdown_guidance_only",
   "skills": [
-    {"id":"openmontage-video-planning","name":"OpenMontage-inspired video planning","source":"https://github.com/calesthio/OpenMontage","license":"AGPL-3.0 (upstream project; this is an independently written adapter guide)","file":"openmontage-video-planning.md","agents":["script-writer","scene-builder","video-analyzer","feedback-fixer"]},
-    {"id":"prime-agent-long-task-planning","name":"Prime Agent-inspired bounded task planning","source":"https://github.com/PrimeIntellect-ai/prime-agent","license":"MIT","file":"prime-agent-task-planning.md","agents":["strategy-tracker","feedback-fixer"]},
-    {"id":"scientific-research","name":"Scientific Agent Skills-inspired evidence workflow","source":"https://github.com/K-Dense-AI/scientific-agent-skills","license":"MIT","file":"scientific-research.md","agents":["topic-ranker","video-analyzer","fact-checker"]},
-    {"id":"agency-specialists","name":"Agency Agents-inspired specialist workflow","source":"https://github.com/msitarzewski/agency-agents","license":"MIT","file":"agency-specialists.md","agents":["profile-analyzer","strategy-tracker","hook-scorer","feedback-fixer"]},
-    {"id":"session-notes","name":"Claude-Mem-inspired session notes","source":"https://github.com/thedotmack/claude-mem","license":"Apache-2.0","file":"session-notes.md","agents":["style-learner","strategy-tracker","feedback-fixer"]},
-    {"id":"youtube-production","name":"YouTube Automation Agent-inspired production workflow","source":"https://github.com/darkzOGx/youtube-automation-agent","license":"MIT","file":"youtube-production.md","agents":["script-writer","hook-generator","scene-builder","feedback-fixer"]},
-    {"id":"codebase-context","name":"Trail-Code-inspired codebase context","source":"https://github.com/trailhq/Trail-Code","license":"MIT","file":"codebase-context.md","agents":["strategy-tracker","feedback-fixer"]},
-    {"id":"codebase-graph","name":"Codebase Memory MCP-inspired architecture mapping","source":"https://github.com/DeusData/codebase-memory-mcp","license":"MIT","file":"codebase-graph.md","agents":["strategy-tracker","feedback-fixer"]}
+    {
+      "id": "openmontage-video-planning",
+      "name": "OpenMontage-inspired video planning",
+      "source": "https://github.com/calesthio/OpenMontage",
+      "license": "AGPL-3.0 (upstream project; this is an independently written adapter guide)",
+      "file": "openmontage-video-planning.md",
+      "agents": [
+        "script-writer",
+        "scene-builder",
+        "video-analyzer",
+        "feedback-fixer"
+      ]
+    },
+    {
+      "id": "prime-agent-long-task-planning",
+      "name": "Prime Agent-inspired bounded task planning",
+      "source": "https://github.com/PrimeIntellect-ai/prime-agent",
+      "license": "MIT",
+      "file": "prime-agent-task-planning.md",
+      "agents": [
+        "strategy-tracker",
+        "feedback-fixer"
+      ]
+    },
+    {
+      "id": "scientific-research",
+      "name": "Scientific Agent Skills-inspired evidence workflow",
+      "source": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "license": "MIT",
+      "file": "scientific-research.md",
+      "agents": [
+        "topic-ranker",
+        "video-analyzer",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "agency-specialists",
+      "name": "Agency Agents-inspired specialist workflow",
+      "source": "https://github.com/msitarzewski/agency-agents",
+      "license": "MIT",
+      "file": "agency-specialists.md",
+      "agents": [
+        "profile-analyzer",
+        "strategy-tracker",
+        "hook-scorer",
+        "feedback-fixer"
+      ]
+    },
+    {
+      "id": "session-notes",
+      "name": "Claude-Mem-inspired session notes",
+      "source": "https://github.com/thedotmack/claude-mem",
+      "license": "Apache-2.0",
+      "file": "session-notes.md",
+      "agents": [
+        "style-learner",
+        "strategy-tracker",
+        "feedback-fixer"
+      ]
+    },
+    {
+      "id": "youtube-production",
+      "name": "YouTube Automation Agent-inspired production workflow",
+      "source": "https://github.com/darkzOGx/youtube-automation-agent",
+      "license": "MIT",
+      "file": "youtube-production.md",
+      "agents": [
+        "script-writer",
+        "hook-generator",
+        "scene-builder",
+        "feedback-fixer"
+      ]
+    },
+    {
+      "id": "codebase-context",
+      "name": "Trail-Code-inspired codebase context",
+      "source": "https://github.com/trailhq/Trail-Code",
+      "license": "MIT",
+      "file": "codebase-context.md",
+      "agents": [
+        "strategy-tracker",
+        "feedback-fixer"
+      ]
+    },
+    {
+      "id": "codebase-graph",
+      "name": "Codebase Memory MCP-inspired architecture mapping",
+      "source": "https://github.com/DeusData/codebase-memory-mcp",
+      "license": "MIT",
+      "file": "codebase-graph.md",
+      "agents": [
+        "strategy-tracker",
+        "feedback-fixer"
+      ]
+    },
+    {
+      "id": "openultron-voice-workflow",
+      "name": "OpenUltron-inspired local-first voice assistant workflow",
+      "source": "https://github.com/codeWithNitish01/OpenUltron",
+      "license": "Apache-2.0 (upstream; this is an independently written adapter guide)",
+      "file": "openultron-voice-workflow.md",
+      "agents": [
+        "style-learner",
+        "strategy-tracker",
+        "feedback-fixer"
+      ]
+    }
   ]
 }
