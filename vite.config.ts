@@ -17,7 +17,7 @@ export default defineConfig({
         outDir: "dist/client",
         filename: "sw.js",
         manifest: false,
-        includeAssets: ["favicon.png", "icons/gojo-192.png", "icons/gojo-512.png"],
+        includeAssets: ["icons/gojo.svg"],
         workbox: {
           navigateFallback: null,
           clientsClaim: true,
