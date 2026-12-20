@@ -33,7 +33,7 @@ def build_user_prompt(request: RunRequest) -> str:
             "statistics, names, quotes, or performance claims. Produce a clearly marked draft "
             "framework with placeholders or request sources. Mark every unverified claim.]"
         )
-    return f"Brief:\\n{request.brief}\\n\\nSupplied evidence:\\n{evidence}"
+    return f"Brief:\n{request.brief}\n\nSupplied evidence:\n{evidence}"
 
 
 class GojoSupervisor(BaseAgent):
@@ -83,7 +83,7 @@ def build_adk_app(settings: Settings, registry: tuple[DepartmentDefinition, ...]
             )
             if skill_guidance:
                 instruction += (
-                    "\\n\\nReviewed local skill guidance (instruction-only; no external tools are enabled):\\n"
+                    "\n\nReviewed local skill guidance (instruction-only; no external tools are enabled):\n"
                     + skill_guidance
                 )
             children.append(LlmAgent(
@@ -114,7 +114,7 @@ async def _run_once(settings: Settings, registry: tuple[DepartmentDefinition, ..
                 outputs.extend(part.text for part in event.content.parts or [] if part.text)
         if not outputs:
             raise RuntimeError("Provider returned no text output")
-        return "\\n".join(outputs)
+        return "\n".join(outputs)
     finally:
         await runner.close()
 
