@@ -68,7 +68,6 @@ def build_adk_app(settings: Settings, registry: tuple[DepartmentDefinition, ...]
         raise ValueError("Gemini must be explicitly enabled and securely configured")
     if provider == "openrouter" and not settings.openrouter_fallback_ready:
         raise ValueError("OpenRouter fallback must be explicitly enabled and securely configured")
-    model = _build_model(settings, provider)
     departments = []
     for definition in registry:
         children = []
@@ -90,7 +89,7 @@ def build_adk_app(settings: Settings, registry: tuple[DepartmentDefinition, ...]
             children.append(LlmAgent(
                 name=agent.slug.replace("-", "_"),
                 description=agent.purpose,
-                model=model,
+                model=_build_model(settings, provider),
                 instruction=instruction,
                 tools=[], disallow_transfer_to_parent=True, disallow_transfer_to_peers=True,
             ))
