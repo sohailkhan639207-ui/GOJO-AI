@@ -176,3 +176,74 @@ def test_agent_prompt_includes_supplied_source_evidence():
     ))
     assert "official announcement dated 2026-12-01" in prompt
     assert "[No source evidence was provided." not in prompt
+
+def test_openrouter_fallback_is_disabled_without_explicit_opt_in():
+    settings = Settings(
+        _env_file=None,
+        GOOGLE_API_KEY="gemini-test",
+        GOJO_MODEL="gemini-test-model",
+        GOJO_ENABLE_LIVE_AI=True,
+        OPENROUTER_API_KEY="openrouter-test",
+        GOJO_OPENROUTER_MODEL="openai/gpt-test",
+    )
+    assert settings.ai_ready is True
+    assert settings.openrouter_fallback_ready is False
+
+
+def test_openrouter_fallback_requires_both_secret_and_model():
+    settings = Settings(
+        _env_file=None,
+        GOOGLE_API_KEY="gemini-test",
+        GOJO_MODEL="gemini-test-model",
+        GOJO_ENABLE_LIVE_AI=True,
+        GOJO_ENABLE_OPENROUTER_FALLBACK=True,
+        OPENROUTER_API_KEY="",
+        GOJO_OPENROUTER_MODEL="openai/gpt-test",
+    )
+    assert settings.openrouter_fallback_ready is False
+
+
+def test_openrouter_adk_graph_builds_only_after_explicit_opt_in():
+    from google.adk.models.lite_llm import LiteLlm
+    settings = Settings(
+        _env_file=None,
+        GOOGLE_API_KEY="gemini-test",
+        GOJO_MODEL="gemini-test-model",
+        GOJO_ENABLE_LIVE_AI=True,
+        GOJO_ENABLE_OPENROUTER_FALLBACK=True,
+        OPENROUTER_API_KEY="openrouter-test",
+        GOJO_OPENROUTER_MODEL="openai/gpt-test",
+    )
+    app = build_adk_app(settings, load_registry(), provider="openrouter")
+    nodes = [a for department in app.root_agent.sub_agents for a in department.sub_agents]
+    assert len(nodes) == 11
+    assert all(isinstance(agent.model, LiteLlm) for agent in nodes)
+    assert all(not agent.tools for agent in nodes)
+
+
+def test_run_text_uses_openrouter_only_after_gemini_failure(monkeypatch):
+    from gojo_adk import orchestration
+    settings = Settings(
+        _env_file=None,
+        GOOGLE_API_KEY="gemini-test",
+        GOJO_MODEL="gemini-test-model",
+        GOJO_ENABLE_LIVE_AI=True,
+        GOJO_ENABLE_OPENROUTER_FALLBACK=True,
+        OPENROUTER_API_KEY="openrouter-test",
+        GOJO_OPENROUTER_MODEL="openai/gpt-test",
+    )
+    calls = []
+
+    async def fake_run_once(settings, registry, owner_id, request, provider):
+        calls.append(provider)
+        if provider == "gemini":
+            raise RuntimeError("provider unavailable")
+        return "fallback-draft"
+
+    monkeypatch.setattr(orchestration, "_run_once", fake_run_once)
+    result = asyncio.run(orchestration.run_text(
+        settings, load_registry(), OWNER,
+        RunRequest(agent_slug="script-writer", brief="Test brief"),
+    ))
+    assert result == "fallback-draft"
+    assert calls == ["gemini", "openrouter"]

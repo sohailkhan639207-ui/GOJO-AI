@@ -4,6 +4,7 @@ from google.adk.agents.invocation_context import InvocationContext
 from google.adk.apps import App
 from google.adk.events import Event
 from google.adk.models.google_llm import Gemini
+from google.adk.models.lite_llm import LiteLlm
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
@@ -50,9 +51,23 @@ class GojoSupervisor(BaseAgent):
             yield event
 
 
-def build_adk_app(settings: Settings, registry: tuple[DepartmentDefinition, ...]) -> App:
-    if not settings.ai_ready:
-        raise ValueError("Live AI must be explicitly enabled and securely configured")
+def _build_model(settings: Settings, provider: str):
+    if provider == "gemini":
+        return Gemini(model=settings.model, client_kwargs={"api_key": settings.google_api_key.get_secret_value()})
+    if provider == "openrouter" and settings.openrouter_fallback_ready:
+        return LiteLlm(
+            model=f"openrouter/{settings.openrouter_model}",
+            api_base="https://openrouter.ai/api/v1",
+            api_key=settings.openrouter_api_key.get_secret_value(),
+        )
+    raise ValueError("Requested GOJO AI provider is not configured")
+
+
+def build_adk_app(settings: Settings, registry: tuple[DepartmentDefinition, ...], provider: str = "gemini") -> App:
+    if provider == "gemini" and not settings.ai_ready:
+        raise ValueError("Gemini must be explicitly enabled and securely configured")
+    if provider == "openrouter" and not settings.openrouter_fallback_ready:
+        raise ValueError("OpenRouter fallback must be explicitly enabled and securely configured")
     departments = []
     for definition in registry:
         children = []
@@ -74,7 +89,7 @@ def build_adk_app(settings: Settings, registry: tuple[DepartmentDefinition, ...]
             children.append(LlmAgent(
                 name=agent.slug.replace("-", "_"),
                 description=agent.purpose,
-                model=Gemini(model=settings.model, client_kwargs={"api_key": settings.google_api_key.get_secret_value()}),
+                model=_build_model(settings, provider),
                 instruction=instruction,
                 tools=[], disallow_transfer_to_parent=True, disallow_transfer_to_peers=True,
             ))
@@ -82,13 +97,11 @@ def build_adk_app(settings: Settings, registry: tuple[DepartmentDefinition, ...]
     return App(name="gojo_ai", root_agent=GojoSupervisor(name="gojo_supervisor", sub_agents=departments))
 
 
-async def run_text(settings: Settings, registry: tuple[DepartmentDefinition, ...], owner_id: str,
-                   request: RunRequest) -> str:
+async def _run_once(settings: Settings, registry: tuple[DepartmentDefinition, ...], owner_id: str,
+                    request: RunRequest, provider: str) -> str:
     definition = next(agent for d in registry for agent in d.agents if agent.slug == request.agent_slug)
-    # A separate runner/session per request prevents cross-owner conversation leakage.
-    # These sessions are transient; durable history is an explicit later milestone.
     sessions = InMemorySessionService()
-    runner = Runner(app=build_adk_app(settings, registry), session_service=sessions)
+    runner = Runner(app=build_adk_app(settings, registry, provider=provider), session_service=sessions)
     session = await sessions.create_session(app_name="gojo_ai", user_id=owner_id, state={
         "requested_agent": definition.slug.replace("-", "_"),
         "requested_department": definition.department_slug.replace("-", "_"),
@@ -104,3 +117,14 @@ async def run_text(settings: Settings, registry: tuple[DepartmentDefinition, ...
         return "\n".join(outputs)
     finally:
         await runner.close()
+
+
+async def run_text(settings: Settings, registry: tuple[DepartmentDefinition, ...], owner_id: str,
+                   request: RunRequest) -> str:
+    """Try Gemini first; use OpenRouter only when the owner explicitly enabled a configured fallback."""
+    try:
+        return await _run_once(settings, registry, owner_id, request, "gemini")
+    except Exception:
+        if not settings.openrouter_fallback_ready:
+            raise
+        return await _run_once(settings, registry, owner_id, request, "openrouter")

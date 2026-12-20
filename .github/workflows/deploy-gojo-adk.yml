@@ -43,7 +43,20 @@ on:
         required: false
         type: string
       google_api_key_secret:
-        description: Optional Secret Manager secret name containing GOOGLE_API_KEY
+        description: Secret Manager secret name containing GOOGLE_API_KEY
+        required: false
+        type: string
+      enable_openrouter_fallback:
+        description: Enable OpenRouter retry only after Gemini fails; may incur separate charges
+        required: true
+        default: false
+        type: boolean
+      openrouter_model:
+        description: Exact OpenRouter model slug used only for fallback
+        required: false
+        type: string
+      openrouter_api_key_secret:
+        description: Secret Manager secret name containing OPENROUTER_API_KEY
         required: false
         type: string
 
@@ -68,6 +81,9 @@ jobs:
           ENABLE_LIVE_AI: ${{ inputs.enable_live_ai }}
           GOJO_MODEL: ${{ inputs.gojo_model }}
           GOOGLE_API_KEY_SECRET: ${{ inputs.google_api_key_secret }}
+          ENABLE_OPENROUTER_FALLBACK: ${{ inputs.enable_openrouter_fallback }}
+          OPENROUTER_MODEL: ${{ inputs.openrouter_model }}
+          OPENROUTER_API_KEY_SECRET: ${{ inputs.openrouter_api_key_secret }}
         run: |
           set -euo pipefail
           [[ "$PROJECT_ID" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]] || { echo "Invalid project ID."; exit 1; }
@@ -77,6 +93,10 @@ jobs:
           [[ -n "$AUTH_PUBLIC_KEY_SECRET" ]] || { echo "The Supabase publishable-key secret name is required."; exit 1; }
           if [[ "$ENABLE_LIVE_AI" == "true" ]]; then
             [[ -n "$GOJO_MODEL" && -n "$GOOGLE_API_KEY_SECRET" ]] || { echo "Live AI requires both a model ID and a Secret Manager key name."; exit 1; }
+          fi
+          if [[ "$ENABLE_OPENROUTER_FALLBACK" == "true" ]]; then
+            [[ "$ENABLE_LIVE_AI" == "true" ]] || { echo "OpenRouter fallback requires Gemini primary to be enabled."; exit 1; }
+            [[ -n "$OPENROUTER_MODEL" && -n "$OPENROUTER_API_KEY_SECRET" ]] || { echo "OpenRouter fallback requires a model slug and Secret Manager key name."; exit 1; }
           fi
 
       - id: auth
@@ -101,6 +121,9 @@ jobs:
           ENABLE_LIVE_AI: ${{ inputs.enable_live_ai }}
           GOJO_MODEL: ${{ inputs.gojo_model }}
           GOOGLE_API_KEY_SECRET: ${{ inputs.google_api_key_secret }}
+          ENABLE_OPENROUTER_FALLBACK: ${{ inputs.enable_openrouter_fallback }}
+          OPENROUTER_MODEL: ${{ inputs.openrouter_model }}
+          OPENROUTER_API_KEY_SECRET: ${{ inputs.openrouter_api_key_secret }}
         run: |
           set -euo pipefail
           ENV_VARS="GOJO_AUTH_URL=$AUTH_URL,GOJO_ALLOWED_ORIGINS=$WEBSITE_ORIGIN,GOJO_ENABLE_LIVE_AI=$ENABLE_LIVE_AI,GOJO_REQUEST_TIMEOUT_SECONDS=60"
@@ -108,6 +131,12 @@ jobs:
           if [[ "$ENABLE_LIVE_AI" == "true" ]]; then
             ENV_VARS="$ENV_VARS,GOJO_MODEL=$GOJO_MODEL"
             SECRETS="$SECRETS,GOOGLE_API_KEY=$GOOGLE_API_KEY_SECRET:latest"
+          fi
+          if [[ "$ENABLE_OPENROUTER_FALLBACK" == "true" ]]; then
+            ENV_VARS="$ENV_VARS,GOJO_ENABLE_OPENROUTER_FALLBACK=true,GOJO_OPENROUTER_MODEL=$OPENROUTER_MODEL"
+            SECRETS="$SECRETS,OPENROUTER_API_KEY=$OPENROUTER_API_KEY_SECRET:latest"
+          else
+            ENV_VARS="$ENV_VARS,GOJO_ENABLE_OPENROUTER_FALLBACK=false"
           fi
 
           gcloud run deploy "$SERVICE_NAME" \
