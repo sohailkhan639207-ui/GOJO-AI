@@ -121,6 +121,9 @@ jobs:
           ENABLE_LIVE_AI: ${{ inputs.enable_live_ai }}
           GOJO_MODEL: ${{ inputs.gojo_model }}
           GOOGLE_API_KEY_SECRET: ${{ inputs.google_api_key_secret }}
+          ENABLE_OPENROUTER_FALLBACK: ${{ inputs.enable_openrouter_fallback }}
+          OPENROUTER_MODEL: ${{ inputs.openrouter_model }}
+          OPENROUTER_API_KEY_SECRET: ${{ inputs.openrouter_api_key_secret }}
         run: |
           set -euo pipefail
           ENV_VARS="GOJO_AUTH_URL=$AUTH_URL,GOJO_ALLOWED_ORIGINS=$WEBSITE_ORIGIN,GOJO_ENABLE_LIVE_AI=$ENABLE_LIVE_AI,GOJO_REQUEST_TIMEOUT_SECONDS=60"
