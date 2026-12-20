@@ -39,9 +39,12 @@ Use secure deployment environment/secret settings. Never paste secrets into chat
 
 - `GOJO_AUTH_URL`: existing GOJO Supabase project URL.
 - `GOJO_AUTH_PUBLIC_KEY`: existing Supabase publishable/anon key, injected from Secret Manager.
-- `GOJO_ENABLE_LIVE_AI=false`: explicit opt-in switch; keep false until the Gemini setup is reviewed.
-- `GOJO_MODEL`: an explicitly selected supported Gemini model ID.
-- `GOOGLE_API_KEY`: Google AI Studio key, injected from Secret Manager only.
+- `GOJO_ENABLE_LIVE_AI=false`: master opt-in switch; keep false until an adult account owner reviews provider pricing and configuration.
+- `GOJO_MODEL`: the selected Gemini model ID (primary provider).
+- `GOOGLE_API_KEY`: Gemini key, injected from Secret Manager only.
+- `GOJO_ENABLE_OPENROUTER_FALLBACK=false`: separate opt-in; when true, a failed Gemini request may be retried through OpenRouter.
+- `GOJO_OPENROUTER_MODEL`: exact OpenRouter model slug, injected as a non-secret setting.
+- `OPENROUTER_API_KEY`: OpenRouter key, injected from Secret Manager only.
 - `GOJO_ALLOWED_ORIGINS`: exact website origin(s), comma-separated; do not use `*`.
 - `GOJO_REQUEST_TIMEOUT_SECONDS`: bounded 1–120 seconds, default 60.
 
@@ -51,14 +54,14 @@ The deploy workflow uses minimum instances = 0 and a maximum of 2 to avoid keepi
 
 - `GET /health`: process and registry health for six departments and 30 agents. It does not contact external providers.
 - `GET /v1/registry`: static registry definitions and capability flags.
-- `POST /v1/run`: requires a valid GOJO bearer token. Only agents marked `text_supported` can create supplied-evidence text drafts after explicit Gemini enablement. Disabled or missing configuration returns `configuration_required`; unsupported agents return `adapter_not_implemented`.
+- `POST /v1/run`: requires a valid GOJO bearer token. Only agents marked `text_supported` can create supplied-evidence text drafts after explicit Gemini enablement. Gemini is tried first; OpenRouter is attempted only if its separate fallback flag, model, and secret are all configured. Disabled or missing configuration returns `configuration_required`; unsupported agents return `adapter_not_implemented`.
 - `POST /v1/publishing/check`: requires a valid GOJO bearer token and reads current owner-scoped approval/account records. It never accepts client-supplied approval booleans and never publishes.
 
 The ADK graph dispatches deterministically from the root supervisor to a department and selected allowlisted text agent. Model nodes have no external tools and cannot approve, schedule, or publish. Sessions are transient and isolated per request; concurrency is limited per process.
 
 ## Not implemented yet
 
-Live research search, media/video/avatar generation, speech, official YouTube/Instagram OAuth and publishing adapters, live analytics, durable ADK run history, deployment-wide rate limits, alerting, and end-to-end production verification are not implemented by this service. Do not label them live or simulated-success features. Human review remains mandatory and the publishing gate fails closed.
+Live research search, media/video/avatar generation, speech, official YouTube/Instagram OAuth and publishing adapters, live analytics, durable ADK run history, deployment-wide rate limits, alerting, and end-to-end production verification are not implemented by this service. Provider fallback is code-wired but still requires adult-owner credentials and a real, authenticated acceptance test before it can be called verified. Do not label them live or simulated-success features. Human review remains mandatory and the publishing gate fails closed.
 
 
 ## Curated external skill pack
